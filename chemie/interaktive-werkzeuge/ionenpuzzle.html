@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600&display=swap">
 <style>
-/* Layout: Kopfzeile mit Fortschritt, Aufgabe, darunter die Werkbank mit Kationen-Kasten links und Anionen-Kasten rechts, darunter Formel */
+/* Layout: Kopfzeile mit Modusschalter; Sandbox: Periodensystem (Info im Leerraum), darunter Werkbank mit Kästen links/rechts, darunter Formel und Name. Übung: Aufgabe statt PSE. */
 :root {
-  --bg: #EDF1F4; --surface: #FFFFFF; --ink: #17212B; --muted: #55616D;
+  --bg: #EDF1F4; --surface: #FFFFFF; --ink: #17212B; --muted: #55616D; --faint: #8A96A1;
   --line: #D2DAE0; --line-strong: #A9B5BF; --tray: #F4F6F8;
   --kat-fill: #F7D3CB; --kat-line: #C0391F; --kat-ink: #5A1408;
   --an-fill: #CFE4F3; --an-line: #0072B2; --an-ink: #08324F;
@@ -20,40 +20,97 @@
   --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #10161C; --surface: #19222A; --ink: #E6ECF1; --muted: #9BA8B4;
+  --bg: #10161C; --surface: #19222A; --ink: #E6ECF1; --muted: #9BA8B4; --faint: #66737F;
   --line: #2C3843; --line-strong: #4A5966; --tray: #141B22;
   --kat-fill: #5A2117; --kat-line: #F0896C; --kat-ink: #FDE3DC;
   --an-fill: #163A55; --an-line: #56B4E9; --an-ink: #DDF0FC;
   --ok: #5CC48B; --ok-bg: #15352A; --alert: #D79BE3; --alert-bg: #33203A; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #10161C; --surface: #19222A; --ink: #E6ECF1; --muted: #9BA8B4;
+  --bg: #10161C; --surface: #19222A; --ink: #E6ECF1; --muted: #9BA8B4; --faint: #66737F;
   --line: #2C3843; --line-strong: #4A5966; --tray: #141B22;
   --kat-fill: #5A2117; --kat-line: #F0896C; --kat-ink: #FDE3DC;
   --an-fill: #163A55; --an-line: #56B4E9; --an-ink: #DDF0FC;
   --ok: #5CC48B; --ok-bg: #15352A; --alert: #D79BE3; --alert-bg: #33203A; color-scheme: dark }
 
 * { box-sizing: border-box }
-body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.55 }
-.app { max-width: 1040px; margin: 0 auto; padding-block: 20px 48px; display: flex; flex-direction: column; gap: 16px;
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.55 }
+.app { max-width: 1080px; margin: 0 auto; padding-block: 20px 48px; display: flex; flex-direction: column; gap: 16px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
 h1, h2 { font-family: var(--f-display); font-weight: 600; margin: 0; text-wrap: balance }
 h1 { font-size: 1.7rem; letter-spacing: -0.01em }
 h2 { font-size: 1.1rem }
 sub, sup { font-size: 0.68em; line-height: 0 }
+:focus-visible { outline: 3px solid var(--an-line); outline-offset: 2px }
 
 .top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between }
 .mode { color: var(--muted); font-size: 0.95rem; margin-top: 2px }
+.seg { display: inline-flex; gap: 3px; padding: 3px; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--surface) }
+.seg button { font: 700 15px var(--f-body); padding: 8px 18px; min-height: 40px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface) }
+
+/* Periodensystem */
+.pse-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 12px }
+.pse-scroll { overflow-x: auto; margin: -2px; padding: 2px }
+.pse-wrap { min-width: 600px; container-type: inline-size; position: relative }
+.pick { position: absolute; z-index: 5; display: flex; gap: 6px; padding: 6px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .18) }
+.tile { position: relative; aspect-ratio: 1; padding: 0; border: 1.5px solid var(--kat-line); border-radius: 6px; background: var(--kat-fill); color: var(--kat-ink);
+  font-family: var(--f-display); font-weight: 600; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center }
+.tile sup { font-size: 0.55em; margin-left: 1px }
+.tile[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink) }
+.tile[aria-pressed="true"]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink) }
+.pse { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 3px }
+.gh { text-align: center; font: 600 clamp(10px, 1.3cqw, 13px) var(--f-display); color: var(--muted); padding-bottom: 1px }
+.el { position: relative; aspect-ratio: 1 / 1.06; min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--surface); color: var(--faint); cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: var(--f-body) }
+.el .s { font: 600 clamp(12px, 2.05cqw, 21px) var(--f-display); line-height: 1; margin-top: -10% }
+.el .z, .el .c { position: absolute; font-size: clamp(8px, 1.05cqw, 11px); line-height: 1.1; font-variant-numeric: tabular-nums }
+.el .z { top: 2px; left: 3px; opacity: .8 }
+.el .c { bottom: 3px; left: 0; right: 0; text-align: center; font-weight: 700 }
+.el.ng { background: var(--tray) }
+.el.k { background: var(--kat-fill); border-color: var(--kat-line); color: var(--kat-ink) }
+.el.a { background: var(--an-fill); border-color: var(--an-line); color: var(--an-ink) }
+.el.k:hover, .el.a:hover { box-shadow: inset 0 0 0 1px currentColor }
+.el.sel { box-shadow: inset 0 0 0 3px var(--ink) }
+.el.sel::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink) }
+.el.cur { outline: 2px dashed var(--ink); outline-offset: 1px }
+.info { grid-column: 3 / 13; grid-row: 2 / 5; background: var(--tray); padding: clamp(6px, 1.2cqw, 12px) clamp(8px, 1.5cqw, 16px);
+  font-size: clamp(11px, 1.55cqw, 15px); line-height: 1.4; overflow: hidden; display: flex; flex-direction: column; gap: 4px; min-width: 0 }
+.info .head { font: 600 clamp(13px, 1.9cqw, 18px) var(--f-display) }
+.info .head small { font: 400 clamp(10px, 1.35cqw, 13px) var(--f-body); color: var(--muted); margin-left: 6px }
+.info .eq { font: 600 clamp(13px, 2cqw, 19px) var(--f-display) }
+.info p { margin: 0 }
+.info .warn { color: var(--alert); font-weight: 700 }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.chip { font: 600 15px var(--f-display); min-height: 34px; padding: 4px 12px; border-radius: 8px; cursor: pointer; background: var(--surface) }
+.chip.k { border: 1.5px solid var(--kat-line); color: var(--kat-ink) }
+.chip.a { border: 1.5px solid var(--an-line); color: var(--an-ink) }
+.chip.k[aria-pressed="true"] { background: var(--kat-fill); box-shadow: inset 0 0 0 1.5px var(--kat-line) }
+.chip.a[aria-pressed="true"] { background: var(--an-fill); box-shadow: inset 0 0 0 1.5px var(--an-line) }
+.info .chips .chip { font-size: clamp(12px, 1.7cqw, 15px); min-height: 30px }
+.pse-foot { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between }
+.foot-label { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; margin-right: 4px }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; color: var(--muted) }
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.legend i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line) }
+.legend i.k { background: var(--kat-fill); border-color: var(--kat-line) }
+.legend i.a { background: var(--an-fill); border-color: var(--an-line) }
+
+/* Übung */
+.pr-top { display: flex; flex-direction: column; gap: 12px }
 .dots { display: flex; flex-wrap: wrap; gap: 6px }
 .dot { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface);
   color: var(--muted); font: 700 14px var(--f-body); cursor: pointer; font-variant-numeric: tabular-nums }
 .dot.done { background: var(--ok-bg); border-color: var(--ok); color: var(--ok) }
 .dot.cur { border: 2.5px solid var(--ink); color: var(--ink) }
-
 .box { background: var(--surface); border-left: 4px solid var(--ink); border-radius: 0; padding: 14px 16px }
 .task-label { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums }
 .task-name { font-family: var(--f-display); font-weight: 600; font-size: 1.9rem; line-height: 1.2; margin: 2px 0; overflow-wrap: anywhere }
 .task-ctx { color: var(--muted); margin: 0 }
 
+/* Werkbank */
 .bench { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 12px }
 #bench { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none }
 #bench .piece, #bench .slot { cursor: grab }
@@ -69,17 +126,18 @@ sub, sup { font-size: 0.68em; line-height: 0 }
 
 .result { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 20px; align-items: end }
 .formula-label { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase }
-.formula { font-family: var(--f-display); font-weight: 600; font-size: 2.3rem; line-height: 1.2; min-height: 2.8rem }
+.formula { font-family: var(--f-display); font-weight: 600; font-size: 2.3rem; line-height: 1.25; min-height: 2.9rem }
+.formula.pending { color: var(--faint) }
+.salt-name { font-family: var(--f-display); font-weight: 500; font-size: 1.25rem; color: var(--ok); min-height: 1.6rem }
 .counts { color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end }
-@media (max-width: 520px) { .result { grid-template-columns: minmax(0, 1fr) } .actions { justify-content: flex-start } }
+@media (max-width: 560px) { .result { grid-template-columns: minmax(0, 1fr) } .actions { justify-content: flex-start } }
 
 .btn { font: 700 16px var(--f-body); padding: 10px 16px; min-height: 44px; border-radius: 8px; border: 1.5px solid var(--line-strong);
   background: var(--surface); color: var(--ink); cursor: pointer }
 .btn:hover { border-color: var(--ink) }
 .btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink) }
 .btn.ready { box-shadow: 0 0 0 3px var(--ok) }
-:focus-visible { outline: 3px solid var(--an-line); outline-offset: 2px }
 
 .feedback { padding: 12px 16px; border-left: 4px solid var(--line-strong); border-radius: 0; background: var(--surface) }
 .feedback.alert { border-left-color: var(--alert); background: var(--alert-bg) }
@@ -101,41 +159,66 @@ sub, sup { font-size: 0.68em; line-height: 0 }
   <header class="top">
     <div>
       <h1>Ionenpuzzle</h1>
-      <div class="mode">Name → Verhältnisformel · Stufe 1</div>
+      <div class="mode" id="mode-sub"></div>
     </div>
-    <nav class="dots" id="dots" aria-label="Aufgaben"></nav>
+    <div class="seg" role="group" aria-label="Modus">
+      <button id="m-sandbox" aria-pressed="true">Sandbox</button>
+      <button id="m-practice" aria-pressed="false">Übung</button>
+    </div>
   </header>
 
-  <section class="box">
-    <div class="task-label" id="task-label"></div>
-    <div class="task-name" id="task-name"></div>
-    <p class="task-ctx" id="task-ctx"></p>
+  <section class="pse-card" id="sb-top" aria-label="Periodensystem">
+    <div class="pse-scroll"><div class="pse-wrap"><div class="pse" id="pse"></div><div class="pick" id="pick" role="dialog" aria-label="Ion wählen" hidden></div></div></div>
+    <div class="pse-foot">
+      <div class="chips"><span class="foot-label">Ionengruppen</span><span class="chips" id="groups"></span></div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="k"></i>bildet Kationen</span>
+        <span><i class="a"></i>bildet Anionen</span>
+        <span><i></i>hier keine Ionen</span>
+      </div>
+    </div>
   </section>
 
-  <section class="bench" id="bench-card" aria-label="Werkbank">
+  <section class="pr-top" id="pr-top" hidden>
+    <nav class="dots" id="dots" aria-label="Aufgaben"></nav>
+    <div class="box">
+      <div class="task-label" id="task-label"></div>
+      <div class="task-name" id="task-name"></div>
+      <p class="task-ctx" id="task-ctx"></p>
+    </div>
+  </section>
+
+  <section class="bench" aria-label="Werkbank">
     <div id="bench-view">
       <svg id="bench" viewBox="0 0 720 380" role="group" aria-label="Werkbank mit Kationen-Kasten links und Anionen-Kasten rechts"></svg>
       <p class="status" id="status" aria-live="polite"></p>
-      <p class="bench-tip">Teil aus dem Kasten ziehen oder antippen · Zurück in den Kasten legen entfernt es</p>
+      <p class="bench-tip">Ion im Kasten antippen legt es passend an · Ziehen platziert es frei · Zurück in den Kasten legen entfernt es</p>
     </div>
     <div id="lattice-view" class="lattice-wrap" hidden>
-      <h2>Puzzle vollständig</h2>
+      <h2 id="lattice-title"></h2>
       <svg id="lattice" role="img" aria-label="Ausschnitt aus dem Ionengitter"></svg>
       <p class="lattice-text" id="lattice-text"></p>
       <p class="lattice-cap" id="lattice-cap"></p>
-      <button class="btn primary" id="next">Nächste Aufgabe</button>
+      <button class="btn primary" id="next" hidden>Nächste Aufgabe</button>
+      <button class="btn primary" id="lat-back" hidden>Zurück zur Werkbank</button>
     </div>
   </section>
 
   <section class="result">
     <div>
-      <div class="formula-label">Verhältnisformel</div>
+      <div class="formula-label" id="formula-label">Verhältnisformel</div>
       <div class="formula" id="formula">–</div>
-      <div class="counts" id="counts">Noch keine Teile auf der Werkbank</div>
+      <div class="salt-name" id="salt-name"></div>
+      <div class="counts" id="counts"></div>
     </div>
-    <div class="actions" id="actions">
+    <div class="actions" id="sb-actions">
+      <button class="btn" id="sb-empty">Kästen leeren</button>
+      <button class="btn" id="sb-clear">Aufräumen</button>
+      <button class="btn primary" id="sb-lattice">Gitter zeigen</button>
+    </div>
+    <div class="actions" id="pr-actions" hidden>
       <button class="btn" id="hint">Hilfe <span id="hint-n">0/3</span></button>
-      <button class="btn" id="clear">Aufräumen</button>
+      <button class="btn" id="pr-clear">Aufräumen</button>
       <button class="btn primary" id="check">Prüfen</button>
     </div>
   </section>
@@ -145,21 +228,71 @@ sub, sup { font-size: 0.68em; line-height: 0 }
 </div>
 
 <script>
+/* ---------- Daten ---------- */
+const NAMES = { H:'Wasserstoff', He:'Helium', Li:'Lithium', Be:'Beryllium', B:'Bor', C:'Kohlenstoff', N:'Stickstoff', O:'Sauerstoff', F:'Fluor', Ne:'Neon',
+  Na:'Natrium', Mg:'Magnesium', Al:'Aluminium', Si:'Silicium', P:'Phosphor', S:'Schwefel', Cl:'Chlor', Ar:'Argon',
+  K:'Kalium', Ca:'Calcium', Sc:'Scandium', Ti:'Titan', V:'Vanadium', Cr:'Chrom', Mn:'Mangan', Fe:'Eisen', Co:'Cobalt', Ni:'Nickel', Cu:'Kupfer', Zn:'Zink',
+  Ga:'Gallium', Ge:'Germanium', As:'Arsen', Se:'Selen', Br:'Brom', Kr:'Krypton',
+  Rb:'Rubidium', Sr:'Strontium', Y:'Yttrium', Zr:'Zirconium', Nb:'Niob', Mo:'Molybdän', Tc:'Technetium', Ru:'Ruthenium', Rh:'Rhodium', Pd:'Palladium', Ag:'Silber', Cd:'Cadmium',
+  In:'Indium', Sn:'Zinn', Sb:'Antimon', Te:'Tellur', I:'Iod', Xe:'Xenon',
+  Cs:'Caesium', Ba:'Barium', La:'Lanthan', Hf:'Hafnium', Ta:'Tantal', W:'Wolfram', Re:'Rhenium', Os:'Osmium', Ir:'Iridium', Pt:'Platin', Au:'Gold', Hg:'Quecksilber',
+  Tl:'Thallium', Pb:'Blei', Bi:'Bismut', Po:'Polonium', At:'Astat', Rn:'Radon' };
+const PERIODS = [
+  ['H', 'He'],
+  ['Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne'],
+  ['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'],
+  ['K', 'Ca', 'Sc', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr'],
+  ['Rb', 'Sr', 'Y', 'Zr', 'Nb', 'Mo', 'Tc', 'Ru', 'Rh', 'Pd', 'Ag', 'Cd', 'In', 'Sn', 'Sb', 'Te', 'I', 'Xe'],
+  ['Cs', 'Ba', 'La', 'Hf', 'Ta', 'W', 'Re', 'Os', 'Ir', 'Pt', 'Au', 'Hg', 'Tl', 'Pb', 'Bi', 'Po', 'At', 'Rn']
+];
+const MAIN = { 1: 'I', 2: 'II', 13: 'III', 14: 'IV', 15: 'V', 16: 'VI', 17: 'VII', 18: 'VIII' };
+const ELS = [];
+(() => {
+  let z = 0;
+  PERIODS.forEach((row, pi) => row.forEach((sym, i) => {
+    z = sym === 'Hf' ? 72 : z + 1;
+    const g = pi === 0 ? (i === 0 ? 1 : 18) : row.length === 8 ? [1, 2, 13, 14, 15, 16, 17, 18][i] : i + 1;
+    ELS.push({ z, sym, p: pi + 1, g });
+  }));
+})();
+
+const Kat = (sym, q, el, r, roman) => ({ sym, q, t: 'k', el, r, roman });
+const Ani = (sym, q, stem, r) => ({ sym, q, t: 'a', stem, r });
 const IONS = {
-  Na: { sym: 'Na', q: 1, t: 'k', name: 'Natrium-Ion', r: 102 },
-  K:  { sym: 'K',  q: 1, t: 'k', name: 'Kalium-Ion', r: 138 },
-  Ag: { sym: 'Ag', q: 1, t: 'k', name: 'Silber-Ion', r: 115 },
-  Mg: { sym: 'Mg', q: 2, t: 'k', name: 'Magnesium-Ion', r: 72 },
-  Ca: { sym: 'Ca', q: 2, t: 'k', name: 'Calcium-Ion', r: 100 },
-  Zn: { sym: 'Zn', q: 2, t: 'k', name: 'Zink-Ion', r: 74 },
-  Al: { sym: 'Al', q: 3, t: 'k', name: 'Aluminium-Ion', r: 54 },
-  F:  { sym: 'F',  q: 1, t: 'a', name: 'Fluorid-Ion', r: 133 },
-  Cl: { sym: 'Cl', q: 1, t: 'a', name: 'Chlorid-Ion', r: 181 },
-  Br: { sym: 'Br', q: 1, t: 'a', name: 'Bromid-Ion', r: 196 },
-  I:  { sym: 'I',  q: 1, t: 'a', name: 'Iodid-Ion', r: 220 },
-  O:  { sym: 'O',  q: 2, t: 'a', name: 'Oxid-Ion', r: 140 },
-  S:  { sym: 'S',  q: 2, t: 'a', name: 'Sulfid-Ion', r: 184 }
+  Li: Kat('Li', 1, 'Lithium', 76), Na: Kat('Na', 1, 'Natrium', 102), K: Kat('K', 1, 'Kalium', 138), Rb: Kat('Rb', 1, 'Rubidium', 152), Cs: Kat('Cs', 1, 'Caesium', 167),
+  Mg: Kat('Mg', 2, 'Magnesium', 72), Ca: Kat('Ca', 2, 'Calcium', 100), Sr: Kat('Sr', 2, 'Strontium', 118), Ba: Kat('Ba', 2, 'Barium', 135),
+  Be: Kat('Be', 2, 'Beryllium', 45), Al: Kat('Al', 3, 'Aluminium', 54),
+  Sc: Kat('Sc', 3, 'Scandium', 75), Y: Kat('Y', 3, 'Yttrium', 90), La: Kat('La', 3, 'Lanthan', 103),
+  Ti2: Kat('Ti', 2, 'Titan', 86, 'II'), Ti3: Kat('Ti', 3, 'Titan', 67, 'III'), Ti4: Kat('Ti', 4, 'Titan', 61, 'IV'),
+  Zr: Kat('Zr', 4, 'Zirconium', 72), Hf: Kat('Hf', 4, 'Hafnium', 71),
+  V2: Kat('V', 2, 'Vanadium', 79, 'II'), V3: Kat('V', 3, 'Vanadium', 64, 'III'),
+  Cr2: Kat('Cr', 2, 'Chrom', 80, 'II'), Cr3: Kat('Cr', 3, 'Chrom', 62, 'III'),
+  Mn2: Kat('Mn', 2, 'Mangan', 83, 'II'), Mn3: Kat('Mn', 3, 'Mangan', 65, 'III'), Mn4: Kat('Mn', 4, 'Mangan', 53, 'IV'),
+  Fe2: Kat('Fe', 2, 'Eisen', 78, 'II'), Fe3: Kat('Fe', 3, 'Eisen', 65, 'III'),
+  Co2: Kat('Co', 2, 'Cobalt', 75, 'II'), Co3: Kat('Co', 3, 'Cobalt', 61, 'III'),
+  Ni2: Kat('Ni', 2, 'Nickel', 69, 'II'), Pd2: Kat('Pd', 2, 'Palladium', 86, 'II'),
+  Pt2: Kat('Pt', 2, 'Platin', 80, 'II'), Pt4: Kat('Pt', 4, 'Platin', 63, 'IV'),
+  Cu1: Kat('Cu', 1, 'Kupfer', 77, 'I'), Cu2: Kat('Cu', 2, 'Kupfer', 73, 'II'),
+  Ag: Kat('Ag', 1, 'Silber', 115), Au1: Kat('Au', 1, 'Gold', 137, 'I'), Au3: Kat('Au', 3, 'Gold', 85, 'III'),
+  Zn: Kat('Zn', 2, 'Zink', 74), Cd: Kat('Cd', 2, 'Cadmium', 95), Hg2: Kat('Hg', 2, 'Quecksilber', 102, 'II'),
+  Ga: Kat('Ga', 3, 'Gallium', 62), In: Kat('In', 3, 'Indium', 80),
+  Tl1: Kat('Tl', 1, 'Thallium', 150, 'I'), Tl3: Kat('Tl', 3, 'Thallium', 89, 'III'),
+  Sn2: Kat('Sn', 2, 'Zinn', 118, 'II'), Sn4: Kat('Sn', 4, 'Zinn', 69, 'IV'),
+  Pb2: Kat('Pb', 2, 'Blei', 119, 'II'), Pb4: Kat('Pb', 4, 'Blei', 78, 'IV'),
+  Bi3: Kat('Bi', 3, 'Bismut', 103, 'III'),
+  NH4: { ...Kat('NH4', 1, 'Ammonium', 148), poly: true },
+  N: Ani('N', 3, 'nitrid', 146), P: Ani('P', 3, 'phosphid', 212), O: Ani('O', 2, 'oxid', 140), S: Ani('S', 2, 'sulfid', 184),
+  F: Ani('F', 1, 'fluorid', 133), Cl: Ani('Cl', 1, 'chlorid', 181), Br: Ani('Br', 1, 'bromid', 196), I: Ani('I', 1, 'iodid', 220),
+  OH: { ...Ani('OH', 1, 'hydroxid', 133), poly: true }, NO3: { ...Ani('NO3', 1, 'nitrat', 179), poly: true },
+  CO3: { ...Ani('CO3', 2, 'carbonat', 178), poly: true }, SO4: { ...Ani('SO4', 2, 'sulfat', 258), poly: true },
+  PO4: { ...Ani('PO4', 3, 'phosphat', 238), poly: true }
 };
+const EL_IONS = { Li: ['Li'], Na: ['Na'], K: ['K'], Rb: ['Rb'], Cs: ['Cs'], Be: ['Be'], Mg: ['Mg'], Ca: ['Ca'], Sr: ['Sr'], Ba: ['Ba'], Al: ['Al'],
+  Sc: ['Sc'], Y: ['Y'], La: ['La'], Ti: ['Ti2', 'Ti3', 'Ti4'], Zr: ['Zr'], Hf: ['Hf'], V: ['V2', 'V3'], Cr: ['Cr2', 'Cr3'], Mn: ['Mn2', 'Mn3', 'Mn4'],
+  Fe: ['Fe2', 'Fe3'], Co: ['Co2', 'Co3'], Ni: ['Ni2'], Pd: ['Pd2'], Pt: ['Pt2', 'Pt4'], Cu: ['Cu1', 'Cu2'], Ag: ['Ag'], Au: ['Au1', 'Au3'],
+  Zn: ['Zn'], Cd: ['Cd'], Hg: ['Hg2'], Ga: ['Ga'], In: ['In'], Tl: ['Tl1', 'Tl3'], Sn: ['Sn2', 'Sn4'], Pb: ['Pb2', 'Pb4'], Bi: ['Bi3'], N: ['N'], P: ['P'], O: ['O'], S: ['S'], F: ['F'], Cl: ['Cl'], Br: ['Br'], I: ['I'] };
+const GROUP_IONS = ['NH4', 'OH', 'NO3', 'CO3', 'SO4', 'PO4'];
+
 const TASKS = [
   { name: 'Natriumchlorid', k: 'Na', a: 'Cl', parts: ['Natrium', 'chlorid'], ctx: 'Kochsalz' },
   { name: 'Kaliumchlorid', k: 'K', a: 'Cl', parts: ['Kalium', 'chlorid'], ctx: 'Bestandteil von Kalidünger' },
@@ -172,27 +305,40 @@ const TASKS = [
   { name: 'Magnesiumchlorid', k: 'Mg', a: 'Cl', parts: ['Magnesium', 'chlorid'], ctx: 'Bestandteil von Meersalz' },
   { name: 'Aluminiumoxid', k: 'Al', a: 'O', parts: ['Aluminium', 'oxid'], ctx: 'Korund, entsteht auch bei der Thermitreaktion' }
 ];
-const KEY = 'ionenpuzzle-v2';
+
 const U = 40, WK = 100, WA = 96, R = 11, GAP = 2, VBW = 720, VBH = 380, SNAP = 30, MAXP = 12;
 const BOXW = 168, WX0 = BOXW + 12, WX1 = VBW - BOXW - 12, MS = 0.6;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const state = { task: 0, solved: [], hints: 0, pieces: [], done: false, busy: false };
-let uidc = 0;
-try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { state.task = Math.min(s.task || 0, TASKS.length - 1); state.solved = s.solved || []; } } catch (e) {}
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ task: state.task, solved: state.solved })); } catch (e) {} }
+/* Zustand je Modus – nichts wird gespeichert */
+const SB = { name: 'sandbox', pieces: [], trayK: ['Na', 'Mg', 'Al'], trayA: ['Cl', 'O'], lat: null, cur: null, pick: null };
+const PR = { name: 'practice', pieces: [], trayK: ['Na', 'K', 'Ag', 'Mg', 'Ca', 'Zn', 'Al'], trayA: ['F', 'Cl', 'Br', 'I', 'O', 'S'],
+  task: 0, solved: [], hints: 0, done: false, lat: null };
+let M = SB, busy = false, uidc = 0, SLOTS = {};
 
+/* ---------- Hilfsfunktionen ---------- */
 const $ = id => document.getElementById(id);
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 const lcm = (a, b) => a * b / gcd(a, b);
 const sign = ion => ion.t === 'k' ? '+' : '−';
 const chargeStr = ion => (ion.q > 1 ? ion.q : '') + sign(ion);
-const ionHTML = id => { const i = IONS[id]; return `${i.sym}<sup>${chargeStr(i)}</sup>`; };
+const symHTML = sym => sym.replace(/(\d+)/g, '<sub>$1</sub>');
+const ionHTML = id => { const i = IONS[id]; return `${symHTML(i.sym)}<sup>${chargeStr(i)}</sup>`; };
 const ionPlain = id => { const i = IONS[id]; return `${i.sym}${chargeStr(i)}`; };
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const ionName = id => { const i = IONS[id]; return i.t === 'k' ? `${i.el}${i.roman ? `(${i.roman})` : ''}-Ion` : `${cap(i.stem)}-Ion`; };
+const saltName = (k, a) => { const c = IONS[k], s = IONS[a].stem; return c.roman ? `${c.el}(${c.roman})-${s}` : c.el + s; };
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const elektronen = q => q === 1 ? '1 Elektron' : `${q} Elektronen`;
 const isK = p => IONS[p.id].t === 'k';
 const pw = p => isK(p) ? WK : WA;
 const ph = p => IONS[p.id].q * U;
+function formulaHTML(entries) {
+  return entries.map(({ id, n }) => {
+    const s = symHTML(IONS[id].sym);
+    return n > 1 ? (IONS[id].poly ? `(${s})<sub>${n}</sub>` : `${s}<sub>${n}</sub>`) : s;
+  }).join('');
+}
 
 /* ---------- Formen ---------- */
 function kationPath(x, y, n, u = U, w = WK, r = R) {
@@ -208,36 +354,49 @@ function anionPath(x, y, m, u = U, w = WA, r = R) {
 const piecePath = p => isK(p) ? kationPath(0, 0, IONS[p.id].q) : anionPath(0, 0, IONS[p.id].q);
 function ionText(ion, cx, cy, fs) {
   const fill = ion.t === 'k' ? 'var(--kat-ink)' : 'var(--an-ink)';
-  return `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" class="ion-t" font-size="${fs}" style="fill:${fill}">${ion.sym}<tspan dy="${-fs * 0.42}" font-size="${fs * 0.62}">${chargeStr(ion)}</tspan></text>`;
+  let inner = '', shift = 0;
+  for (const part of ion.sym.split(/(\d+)/).filter(Boolean)) {
+    if (/\d/.test(part)) { const d = fs * 0.28; inner += `<tspan dy="${d - shift}" font-size="${fs * 0.65}">${part}</tspan>`; shift = d; }
+    else { inner += `<tspan dy="${-shift}">${part}</tspan>`; shift = 0; }
+  }
+  inner += `<tspan dy="${-fs * 0.42 - shift}" font-size="${fs * 0.62}">${chargeStr(ion)}</tspan>`;
+  return `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" class="ion-t" font-size="${fs}" style="fill:${fill}">${inner}</text>`;
 }
 const colors = ion => ion.t === 'k' ? 'style="fill:var(--kat-fill);stroke:var(--kat-line)"' : 'style="fill:var(--an-fill);stroke:var(--an-line)"';
-const pieceInner = p => { const ion = IONS[p.id]; return `<path d="${piecePath(p)}" ${colors(ion)} stroke-width="2"/>${ionText(ion, isK(p) ? WK / 2 - 6 : WA / 2 + 4, ion.q * U / 2, 22)}`; };
+const pieceInner = p => {
+  const ion = IONS[p.id], fs = ion.sym.length > 2 ? 19 : 22;
+  return `<path d="${piecePath(p)}" ${colors(ion)} stroke-width="2"/>${ionText(ion, isK(p) ? WK / 2 - 6 : WA / 2 + 4, ion.q * U / 2, fs)}`;
+};
 
 /* ---------- Kästen auf der Werkbank ---------- */
 const BOX = { k: { x: 8 }, a: { x: VBW - BOXW + 4 } };
-const SLOTS = (() => {
-  const S = {};
-  for (const t of ['k', 'a']) {
+function computeSlots(trayK, trayA) {
+  const S = {}; let ok = true;
+  for (const [t, list] of [['k', trayK], ['a', trayA]]) {
     const off = t === 'a' ? R * MS : 0, cols = [0, 0], colX = [BOX[t].x + 14 + off, BOX[t].x + 14 + off + 70];
-    for (const id of Object.keys(IONS).filter(id => IONS[id].t === t)) {
+    for (const id of list) {
       const c = cols[0] <= cols[1] ? 0 : 1;
       S[id] = { x: colX[c], y: 52 + cols[c] };
       cols[c] += IONS[id].q * U * MS + 16;
+      if (52 + cols[c] - 16 > VBH - 14) ok = false;
     }
   }
-  return S;
-})();
+  return { S, ok };
+}
 function boxesSVG() {
   let s = '';
   for (const t of ['k', 'a']) {
     const x = BOX[t].x, w = BOXW - 12, line = t === 'k' ? 'var(--kat-line)' : 'var(--an-line)';
+    const empty = !(t === 'k' ? M.trayK : M.trayA).length;
     s += `<rect x="${x}" y="8" width="${w}" height="${VBH - 16}" style="fill:var(--tray);stroke:var(--line)"/>`
        + `<rect x="${x}" y="8" width="4" height="${VBH - 16}" style="fill:${line}"/>`
        + `<text x="${x + 16}" y="34" font-size="16" class="ion-t" style="fill:var(--ink)">${t === 'k' ? 'Kationen' : 'Anionen'}</text>`;
+    if (empty) s += `<text x="${x + w / 2 + 2}" y="${VBH / 2 - 8}" text-anchor="middle" font-size="12" style="fill:var(--muted)">Element im</text>`
+                  + `<text x="${x + w / 2 + 2}" y="${VBH / 2 + 8}" text-anchor="middle" font-size="12" style="fill:var(--muted)">PSE antippen</text>`;
   }
   for (const id in SLOTS) {
     const p = { id }, s0 = SLOTS[id], d = piecePath(p);
-    s += `<g class="slot" data-ion="${id}" tabindex="0" role="button" aria-label="${ionPlain(id)}, ${IONS[id].name}, auf die Werkbank legen" style="transform:translate(${s0.x}px,${s0.y}px) scale(${MS})">`
+    s += `<g class="slot" data-ion="${id}" tabindex="0" role="button" aria-label="${ionPlain(id)}, ${ionName(id)}, auf die Werkbank legen" style="transform:translate(${s0.x}px,${s0.y}px) scale(${MS})">`
        + `<path d="${d}" transform="translate(8 8)" style="fill:var(--surface);stroke:var(--line-strong)" stroke-width="2"/>`
        + `<path d="${d}" transform="translate(4 4)" style="fill:var(--surface);stroke:var(--line-strong)" stroke-width="2"/>`
        + pieceInner(p) + `</g>`;
@@ -260,7 +419,7 @@ function match(list) {
   return { N, T, f };
 }
 function overlap(p, x, y, q) { return x < q.x + pw(q) - .5 && x + pw(p) > q.x + .5 && y < q.y + ph(q) - .5 && y + ph(p) > q.y + .5; }
-function isFree(p, x, y) { return state.pieces.every(q => q === p || !overlap(p, x, y, q)); }
+function isFree(p, x, y) { return M.pieces.every(q => q === p || !overlap(p, x, y, q)); }
 const minX = p => WX0 + (isK(p) ? 0 : R);
 function inBounds(p, x, y) { return x >= minX(p) - .5 && x + pw(p) <= WX1 + .5 && y >= 7.5 && y + ph(p) <= VBH - 7.5; }
 function clamp(p, x, y) { return { x: Math.min(Math.max(x, minX(p)), WX1 - pw(p)), y: Math.min(Math.max(y, 8), VBH - 8 - ph(p)) }; }
@@ -268,7 +427,7 @@ const valid = (p, c) => inBounds(p, c.x, c.y) && isFree(p, c.x, c.y);
 
 function dockCands(p) {
   const c = [], q1 = IONS[p.id].q;
-  for (const q of state.pieces) {
+  for (const q of M.pieces) {
     if (q === p || isK(p) === isK(q)) continue;
     for (let k = -(q1 - 1); k <= IONS[q.id].q - 1; k++)
       c.push(isK(p) ? { x: q.x - WK - GAP, y: q.y + U * k } : { x: q.x + WK + GAP, y: q.y + U * k });
@@ -277,7 +436,7 @@ function dockCands(p) {
 }
 function stackCands(p) {
   const c = [];
-  for (const q of state.pieces) {
+  for (const q of M.pieces) {
     if (q === p || isK(p) !== isK(q)) continue;
     c.push({ x: q.x, y: q.y + ph(q) }, { x: q.x, y: q.y - ph(p) });
   }
@@ -308,82 +467,197 @@ function place(p, x, y) {
   return f ? setPos(p, f) : false;
 }
 function autoPlace(p) {
-  const before = match(state.pieces).f;
+  const before = match(M.pieces).f;
   let best = null, bs = 0;
   for (const c of dockCands(p)) {
     if (!valid(p, c)) continue;
     p.x = c.x; p.y = c.y;
-    const s = match([...state.pieces, p]).f - before;
+    const s = match([...M.pieces, p]).f - before;
     if (s > bs || (s === bs && s > 0 && c.y < best.y)) { bs = s; best = c; }
   }
   if (best) return setPos(p, best);
-  const same = state.pieces.filter(q => isK(q) === isK(p)).sort((a, b) => (b.y + ph(b)) - (a.y + ph(a)));
+  const same = M.pieces.filter(q => isK(q) === isK(p)).sort((a, b) => (b.y + ph(b)) - (a.y + ph(a)));
   for (const q of same) { const c = { x: q.x, y: q.y + ph(q) }; if (valid(p, c)) return setPos(p, c); }
-  const def = isK(p) ? { x: WX0 + 40, y: 40 } : { x: state.pieces.some(isK) ? WX0 + 40 + WK + GAP : WX1 - WA - 40, y: 40 };
+  const def = isK(p) ? { x: WX0 + 40, y: 40 } : { x: M.pieces.some(isK) ? WX0 + 40 + WK + GAP : WX1 - WA - 40, y: 40 };
   return place(p, def.x, def.y);
+}
+function analyse() {
+  const m = match(M.pieces);
+  const ks = [...new Set(M.pieces.filter(isK).map(p => p.id))], as = [...new Set(M.pieces.filter(p => !isK(p)).map(p => p.id))];
+  const open = m.N.length - m.f, loose = m.T.length - m.f;
+  return { ...m, open, loose, ks, as, complete: m.N.length > 0 && !open && !loose };
+}
+const countOf = id => M.pieces.filter(p => p.id === id).length;
+
+/* ---------- Periodensystem ---------- */
+function elClass(e) {
+  const ions = EL_IONS[e.sym];
+  if (!ions) return e.g === 18 ? 'ng' : '';
+  return IONS[ions[0]].t;
+}
+const inTray = id => (IONS[id].t === 'k' ? SB.trayK : SB.trayA).includes(id);
+function renderPSE() {
+  let h = '';
+  for (let g = 1; g <= 18; g++) h += `<div class="gh" style="grid-column:${g};grid-row:1">${MAIN[g] || ''}</div>`;
+  for (const e of ELS) {
+    const ions = EL_IONS[e.sym] || [], cls = elClass(e), sel = ions.some(inTray);
+    const charge = ions.length > 1 ? ions.map(id => IONS[id].q).join('/') + sign(IONS[ions[0]]) : ions.length ? chargeStr(IONS[ions[0]]) : '';
+    const label = `${e.sym}, ${NAMES[e.sym]}` + (ions.length ? `, bildet ${ions.map(ionPlain).join(' oder ')}` : '');
+    h += `<button class="el ${cls}${sel ? ' sel' : ''}${SB.cur === e.sym ? ' cur' : ''}" data-el="${e.sym}" style="grid-column:${e.g};grid-row:${e.p + 1}"`
+       + `${ions.length === 1 ? ` aria-pressed="${sel}"` : ''} aria-label="${label}" title="${NAMES[e.sym]}">`
+       + `<span class="z">${e.z}</span><span class="s">${e.sym}</span>${charge ? `<span class="c">${charge}</span>` : ''}</button>`;
+  }
+  h += `<div class="info" id="info" aria-live="polite"></div>`;
+  $('pse').innerHTML = h;
+  renderPick();
+  $('groups').innerHTML = GROUP_IONS.map(id =>
+    `<button class="chip ${IONS[id].t}" data-ion="${id}" aria-pressed="${inTray(id)}" aria-label="${ionPlain(id)}, ${ionName(id)}">${ionHTML(id)}</button>`).join('');
+  renderInfo();
+}
+function renderPick() {
+  const pk = $('pick'), sym = SB.pick;
+  if (!sym) { pk.hidden = true; return; }
+  const cell = $('pse').querySelector(`.el[data-el="${sym}"]`), w = Math.max(56, cell.offsetWidth * 1.3);
+  pk.innerHTML = EL_IONS[sym].map(id => `<button class="tile" data-ion="${id}" aria-pressed="${inTray(id)}" aria-label="${ionPlain(id)}, ${ionName(id)}" style="width:${w}px;font-size:${w * 0.34}px">${ionHTML(id)}</button>`).join('');
+  pk.hidden = false;
+  const wrap = pk.parentElement, pw2 = pk.offsetWidth, ph2 = pk.offsetHeight;
+  let left = cell.offsetLeft + cell.offsetWidth / 2 - pw2 / 2, top = cell.offsetTop - ph2 - 6;
+  if (top < 0) top = cell.offsetTop + cell.offsetHeight + 6;
+  pk.style.left = Math.max(0, Math.min(left, wrap.offsetWidth - pw2)) + 'px';
+  pk.style.top = top + 'px';
+}
+function closePick(focus) {
+  if (!SB.pick) return;
+  const sym = SB.pick; SB.pick = null; $('pick').hidden = true;
+  if (focus) $('pse').querySelector(`.el[data-el="${sym}"]`)?.focus();
+}
+const chipHTML = id => `<button class="chip ${IONS[id].t}" data-ion="${id}" aria-pressed="${inTray(id)}">${ionHTML(id)} · ${ionName(id)}</button>`;
+let infoMsg = '';
+function renderInfo() {
+  const box = $('info'); if (!box) return;
+  const c = SB.cur;
+  let h;
+  if (!c) {
+    h = `<div class="head">Ionen aus dem Periodensystem</div><p>Tippe ein farbiges Element an. Sein Ion kommt in den passenden Kasten auf der Werkbank. Nochmal antippen nimmt es wieder heraus.</p>`;
+  } else if (IONS[c] && IONS[c].poly) {
+    const i = IONS[c], art = ['', 'einfach', 'zweifach', 'dreifach'][i.q], ladung = i.t === 'k' ? 'positiv' : 'negativ';
+    h = `<div class="head">${ionName(c)}<small>Ionengruppe</small></div>`
+      + `<p>Mehrere Atome bilden zusammen ein Ion, das als Ganzes ${art} ${ladung} geladen ist. Kommt es mehrfach in einer Formel vor, steht es in Klammern.</p>`
+      + `<div class="chips">${chipHTML(c)}</div>`;
+  } else {
+    const ions = EL_IONS[c], name = NAMES[c], e = ELS.find(x => x.sym === c);
+    const where = MAIN[e.g] ? `Hauptgruppe ${MAIN[e.g]}` : 'Nebengruppe';
+    h = `<div class="head">${name}<small>${where}</small></div>`;
+    if (!ions) {
+      h += `<p>${e.g === 18 ? `${name} ist ein Edelgas und bildet keine Ionen.` : `${name} ist hier nicht als Ion auswählbar.`}</p>`;
+    } else if (ions.length === 1) {
+      const id = ions[0], i = IONS[id], eN = i.q > 1 ? `${i.q} e<sup>−</sup>` : 'e<sup>−</sup>';
+      h += i.t === 'k'
+        ? `<div class="eq">${c} → ${ionHTML(id)} + ${eN}</div><p>Das ${name}-Atom gibt ${elektronen(i.q)} ab.</p>`
+        : `<div class="eq">${c} + ${eN} → ${ionHTML(id)}</div><p>Das ${name}-Atom nimmt ${elektronen(i.q)} auf.</p>`;
+      h += `<div class="chips">${chipHTML(id)}</div>`;
+    } else {
+    }
+  }
+  if (infoMsg) h += `<p class="warn">${infoMsg}</p>`;
+  box.innerHTML = h;
+}
+function toggleIon(id) {
+  const tray = IONS[id].t === 'k' ? SB.trayK : SB.trayA, i = tray.indexOf(id);
+  infoMsg = '';
+  if (i >= 0) {
+    tray.splice(i, 1);
+    SB.pieces = SB.pieces.filter(p => p.id !== id);
+  } else {
+    const next = [...tray, id];
+    if (!computeSlots(IONS[id].t === 'k' ? next : SB.trayK, IONS[id].t === 'a' ? next : SB.trayA).ok) {
+      infoMsg = `Der ${IONS[id].t === 'k' ? 'Kationen' : 'Anionen'}-Kasten ist voll. Nimm zuerst ein Ion heraus.`;
+    } else tray.push(id);
+  }
+  if (SB.lat) { SB.lat = null; showView(); }
+  renderPSE(); refresh();
 }
 
 /* ---------- Darstellung ---------- */
 const svg = $('bench');
 function renderDots() {
   $('dots').innerHTML = TASKS.map((t, i) =>
-    `<button class="dot${state.solved.includes(i) ? ' done' : ''}${i === state.task ? ' cur' : ''}" data-i="${i}" aria-label="Aufgabe ${i + 1}: ${t.name}${state.solved.includes(i) ? ', gelöst' : ''}">${i + 1}</button>`).join('');
+    `<button class="dot${PR.solved.includes(i) ? ' done' : ''}${i === PR.task ? ' cur' : ''}" data-i="${i}" aria-label="Aufgabe ${i + 1}: ${t.name}${PR.solved.includes(i) ? ', gelöst' : ''}">${i + 1}</button>`).join('');
 }
 function renderTask() {
-  const t = TASKS[state.task];
-  $('task-label').textContent = `Aufgabe ${state.task + 1} von ${TASKS.length} · Baue das Salz aus Ionen`;
+  const t = TASKS[PR.task];
+  $('task-label').textContent = `Aufgabe ${PR.task + 1} von ${TASKS.length} · Baue das Salz aus Ionen`;
   $('task-name').textContent = t.name;
   $('task-ctx').textContent = t.ctx;
 }
 function renderBench() {
-  const { N, T, f } = match(state.pieces);
+  SLOTS = computeSlots(M.trayK, M.trayA).S;
+  const A = analyse();
   let s = `<defs><pattern id="pegs" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.3" style="fill:var(--line)"/></pattern></defs>`
         + `<rect x="${WX0 - 4}" y="8" width="${WX1 - WX0 + 8}" height="${VBH - 16}" fill="url(#pegs)"/>` + boxesSVG();
-  if (!state.pieces.length) {
+  if (!M.pieces.length) {
     s += `<text x="${(WX0 + WX1) / 2}" y="${VBH / 2 - 10}" text-anchor="middle" font-size="16" style="fill:var(--muted)">Werkbank</text>`
-       + `<text x="${(WX0 + WX1) / 2}" y="${VBH / 2 + 14}" text-anchor="middle" font-size="13" style="fill:var(--muted)">Teile aus den Kästen hierher ziehen</text>`;
+       + `<text x="${(WX0 + WX1) / 2}" y="${VBH / 2 + 14}" text-anchor="middle" font-size="13" style="fill:var(--muted)">Ionen aus den Kästen hierher ziehen</text>`;
   }
   s += `<g id="preview"></g>`;
-  for (const p of state.pieces)
+  for (const p of M.pieces)
     s += `<g class="piece" data-uid="${p.uid}" style="transform:translate(${p.x}px,${p.y}px)" tabindex="0" role="button" aria-label="${ionPlain(p.id)}. Pfeiltasten verschieben, Entf legt es zurück.">${pieceInner(p)}</g>`;
   s += `<g id="markers">`;
-  for (const n of N) if (!n.ok) s += `<circle cx="${n.x - GAP - 3}" cy="${n.y}" r="5" style="fill:var(--alert)"/>`;
-  for (const t of T) if (!t.ok) s += `<circle cx="${t.x}" cy="${t.y}" r="${R + 5}" fill="none" style="stroke:var(--alert)" stroke-width="2" stroke-dasharray="4 3"/>`;
+  for (const n of A.N) if (!n.ok) s += `<circle cx="${n.x - GAP - 3}" cy="${n.y}" r="5" style="fill:var(--alert)"/>`;
+  for (const t of A.T) if (!t.ok) s += `<circle cx="${t.x}" cy="${t.y}" r="${R + 5}" fill="none" style="stroke:var(--alert)" stroke-width="2" stroke-dasharray="4 3"/>`;
   s += `</g>`;
   svg.innerHTML = s;
+  svg.classList.toggle('solved', M === PR && PR.done);
 
-  const open = N.length - f, loose = T.length - f, st = $('status');
+  const st = $('status');
   st.className = 'status';
-  if (!state.pieces.length) st.textContent = '';
-  else if (open || loose) {
-    st.textContent = [open ? `${plural(open, 'Lücke', 'Lücken')} offen` : '', loose ? `${plural(loose, 'Stempel steckt', 'Stempel stecken')} nirgends` : ''].filter(Boolean).join(' · ');
+  if (M === PR && PR.done) { st.textContent = 'Richtig!'; st.classList.add('full'); }
+  else if (!M.pieces.length) st.textContent = '';
+  else if (A.open || A.loose) {
+    st.textContent = [A.open ? `${plural(A.open, 'Lücke', 'Lücken')} offen` : '', A.loose ? `${plural(A.loose, 'Stempel steckt', 'Stempel stecken')} nirgends` : ''].filter(Boolean).join(' · ');
     st.classList.add('warn');
-  } else if (N.length) { st.textContent = 'Alle Lücken gefüllt. Prüfe deine Lösung.'; st.classList.add('full'); }
-  $('check').classList.toggle('ready', N.length > 0 && !open && !loose);
+  } else if (A.N.length) {
+    st.textContent = M === PR ? 'Alle Lücken gefüllt. Prüfe deine Lösung.' : 'Ladungen ausgeglichen';
+    st.classList.add('full');
+  }
+  $('check').classList.toggle('ready', M === PR && A.complete);
+  $('sb-lattice').classList.toggle('ready', M === SB && A.complete && A.ks.length === 1 && A.as.length === 1);
 }
-function tally() {
-  const n = {};
-  for (const p of state.pieces) n[p.id] = (n[p.id] || 0) + 1;
-  const order = Object.keys(n).sort((a, b) => (IONS[a].t === 'k' ? 0 : 1) - (IONS[b].t === 'k' ? 0 : 1));
-  return { order, n };
-}
-function renderFormula() {
-  const { order, n } = tally();
-  if (!order.length) { $('formula').textContent = '–'; $('counts').textContent = 'Noch keine Teile auf der Werkbank'; return; }
-  $('formula').innerHTML = order.map(id => IONS[id].sym + (n[id] > 1 ? `<sub>${n[id]}</sub>` : '')).join('');
-  $('counts').innerHTML = order.map(id => `${n[id]} × ${ionHTML(id)}`).join(' · ');
+function renderResult() {
+  const A = analyse(), f = $('formula'), lbl = $('formula-label');
+  const entries = [...A.ks, ...A.as].map(id => ({ id, n: countOf(id) }));
+  const counts = entries.map(e => `${e.n} × ${ionHTML(e.id)}`).join(' · ');
+  $('salt-name').textContent = '';
+  f.classList.remove('pending');
+  lbl.textContent = 'Verhältnisformel';
+  if (!M.pieces.length) { f.textContent = '–'; $('counts').textContent = 'Noch keine Ionen auf der Werkbank'; return; }
+  if (M === PR) { f.innerHTML = formulaHTML(entries); $('counts').innerHTML = counts; return; }
+  if (A.complete && A.ks.length === 1 && A.as.length === 1) {
+    const nk = countOf(A.ks[0]), na = countOf(A.as[0]), g = gcd(nk, na);
+    f.innerHTML = formulaHTML([{ id: A.ks[0], n: nk / g }, { id: A.as[0], n: na / g }]);
+    $('salt-name').textContent = saltName(A.ks[0], A.as[0]);
+    $('counts').innerHTML = counts + (g > 1 ? ` · gekürzt auf ${nk / g} : ${na / g}` : '');
+  } else if (A.complete) {
+    f.textContent = '–';
+    lbl.textContent = 'Mehrere Ionensorten';
+    $('counts').innerHTML = counts + ' · Für ein einzelnes Salz nur eine Kationen- und eine Anionensorte verwenden.';
+  } else {
+    f.innerHTML = formulaHTML(entries); f.classList.add('pending');
+    lbl.textContent = 'Ladungen noch nicht ausgeglichen';
+    $('counts').innerHTML = counts;
+  }
 }
 function renderHints() {
-  const t = TASKS[state.task], k = IONS[t.k], a = IONS[t.a], L = lcm(k.q, a.q);
+  const t = TASKS[PR.task], k = IONS[t.k], a = IONS[t.a], L = lcm(k.q, a.q);
   const all = [
-    `Zerlege den Namen: <b>${t.parts[0]}</b> | <b>${t.parts[1]}</b>. Du brauchst das ${k.name} und das ${a.name}.`,
+    `Zerlege den Namen: <b>${t.parts[0]}</b> | <b>${t.parts[1]}</b>. Du brauchst das ${ionName(t.k)} und das ${ionName(t.a)}.`,
     `Ein ${ionHTML(t.k)} hat ${plural(k.q, 'Lücke', 'Lücken')}, ein ${ionHTML(t.a)} hat ${plural(a.q, 'Stempel', 'Stempel')}.`,
     `Am Ende müssen gleich viele Lücken wie Stempel da sein. Hier klappt das bei ${L} Lücken und ${L} Stempeln.` +
       (L > k.q ? ` Dafür brauchst du mehr als ein ${ionHTML(t.k)}. Lege die Kationen dazu direkt untereinander.` : '')
   ];
-  $('hint-n').textContent = `${state.hints}/3`;
-  $('hint-box').hidden = state.hints === 0;
-  $('hints').innerHTML = all.slice(0, state.hints).map(h => `<li>${h}</li>`).join('');
+  $('hint-n').textContent = `${PR.hints}/3`;
+  $('hint-box').hidden = M !== PR || PR.hints === 0 || PR.done;
+  $('hints').innerHTML = all.slice(0, PR.hints).map(h => `<li>${h}</li>`).join('');
 }
 function feedback(html, kind) {
   const f = $('feedback');
@@ -391,79 +665,13 @@ function feedback(html, kind) {
   f.className = 'feedback ' + (kind || '');
   f.innerHTML = html; f.hidden = false;
 }
-function refresh() { feedback(''); renderBench(); renderFormula(); }
-function render() { renderDots(); renderTask(); renderBench(); renderFormula(); renderHints(); }
-
-/* ---------- Zurücksortieren ---------- */
-function sortBack(after) {
-  state.busy = true;
-  $('lattice-view').hidden = true; $('bench-view').hidden = false;
-  if (!state.pieces.length || reduced) { state.pieces = []; state.busy = false; svg.classList.remove('solved'); return after(); }
-  renderBench(); svg.classList.add('dragging');
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    state.pieces.forEach((p, i) => {
-      const g = svg.querySelector(`.piece[data-uid="${p.uid}"]`), s = SLOTS[p.id];
-      if (!g) return;
-      g.style.transition = `transform .55s cubic-bezier(.5, 0, .2, 1) ${i * 45}ms, opacity .2s ease ${550 + i * 45}ms`;
-      g.style.transform = `translate(${s.x}px,${s.y}px) scale(${MS})`;
-      g.style.opacity = 0;
-    });
-  }));
-  setTimeout(() => { state.pieces = []; state.busy = false; svg.classList.remove('dragging', 'solved'); after(); }, 650 + state.pieces.length * 45);
+function refresh() { feedback(''); renderBench(); renderResult(); }
+function renderAll() {
+  if (M === PR) { renderDots(); renderTask(); }
+  renderHints(); renderBench(); renderResult();
 }
 
-/* ---------- Aktionen ---------- */
-const locked = () => state.done || state.busy;
-function newPiece(id) {
-  if (locked()) return null;
-  if (state.pieces.length >= MAXP) { feedback('Mehr passt nicht auf die Werkbank. Leg zuerst ein Teil zurück.', 'alert'); return null; }
-  return { uid: ++uidc, id, x: 0, y: 0 };
-}
-function addAuto(id) {
-  const p = newPiece(id); if (!p) return;
-  if (autoPlace(p)) { state.pieces.push(p); refresh(); }
-  else feedback('Kein freier Platz mehr. Schiebe die Teile etwas zusammen.', 'alert');
-}
-function removePiece(p) { state.pieces = state.pieces.filter(q => q !== p); refresh(); }
-
-function check() {
-  if (locked()) return;
-  const t = TASKS[state.task];
-  if (!state.pieces.length) return feedback('Leg zuerst Puzzleteile auf die Werkbank.', 'alert');
-  const ids = [...new Set(state.pieces.map(p => p.id))];
-  const wrong = ids.filter(id => id !== t.k && id !== t.a);
-  if (wrong.length) return feedback(`${wrong.map(ionHTML).join(' und ')} ${wrong.length > 1 ? 'gehören' : 'gehört'} nicht zu ${t.name}. Leg das Teil zurück in den Kasten.`, 'alert');
-  if (!ids.includes(t.k)) return feedback(`Es fehlt noch das Kation. Welches Metall steckt im Namen <b>${t.name}</b>?`, 'alert');
-  if (!ids.includes(t.a)) return feedback(`Es fehlt noch das Anion. Welches Ion steckt in der Endung <b>-${t.parts[1]}</b>?`, 'alert');
-  const { N, T, f } = match(state.pieces), open = N.length - f, loose = T.length - f;
-  if (N.length < T.length && open === 0) return feedback(`${plural(loose, 'Stempel findet', 'Stempel finden')} keine Lücke. Brauchst du mehr Kationen?`, 'alert');
-  if (N.length > T.length && loose === 0) return feedback(`Es sind noch ${plural(open, 'Lücke', 'Lücken')} offen. Welche Teile passen hinein?`, 'alert');
-  if (open || loose) return feedback(N.length === T.length
-    ? 'Es gibt gleich viele Lücken wie Stempel, aber noch nicht alle Teile greifen ineinander. Schieb die Teile zusammen, bis jeder Stempel in einer Lücke steckt.'
-    : `Es sind noch ${plural(open, 'Lücke', 'Lücken')} offen und ${plural(loose, 'Stempel steckt', 'Stempel stecken')} nirgends. Stimmt die Anzahl der Teile?`, 'alert');
-  const nk = state.pieces.filter(isK).length, na = state.pieces.length - nk;
-  if (gcd(nk, na) > 1) return feedback('Die Ladungen gleichen sich aus. Die Verhältnisformel gibt aber das kleinste ganzzahlige Verhältnis an. Geht es auch mit weniger Teilen?', 'alert');
-  success(nk, na);
-}
-function success(nk, na) {
-  const t = TASKS[state.task];
-  state.done = true;
-  if (!state.solved.includes(state.task)) state.solved.push(state.task);
-  save(); feedback('');
-  $('hint-box').hidden = true; $('actions').hidden = true;
-  svg.classList.add('solved');
-  $('status').className = 'status full'; $('status').textContent = 'Richtig!';
-  renderDots();
-  setTimeout(() => {
-    $('bench-view').hidden = true; $('lattice-view').hidden = false;
-    drawLattice(t.k, t.a, nk, na);
-    const f = IONS[t.k].sym + (nk > 1 ? `<sub>${nk}</sub>` : '') + IONS[t.a].sym + (na > 1 ? `<sub>${na}</sub>` : '');
-    $('lattice-text').innerHTML = `Im Salz liegen ${ionHTML(t.k)} und ${ionHTML(t.a)} im Verhältnis ${nk} : ${na} vor. Sie bilden ein Ionengitter, kein einzelnes Molekül. Die Formel ${f} beschreibt nur dieses Zahlenverhältnis.`;
-    $('lattice-cap').innerHTML = `Größen nach Ionenradien: ${ionHTML(t.k)} ${IONS[t.k].r} pm, ${ionHTML(t.a)} ${IONS[t.a].r} pm`;
-    $('next').textContent = state.solved.length === TASKS.length ? 'Alle Aufgaben gelöst · Nochmal von vorn' : 'Nächste Aufgabe';
-    $('next').focus({ preventScroll: true });
-  }, reduced ? 0 : 800);
-}
+/* ---------- Gitteransicht ---------- */
 function drawLattice(k, a, nk, na) {
   const len = nk + na, seq = Array(len).fill('a');
   for (let i = 0; i < nk; i++) seq[Math.floor((i + 0.5) * len / nk)] = 'k';
@@ -475,32 +683,159 @@ function drawLattice(k, a, nk, na) {
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const id = seq[(c + r) % len] === 'k' ? k : a, ion = IONS[id];
     const x = p / 2 + c * p, y = p / 2 + r * p;
-    s += `<g style="animation-delay:${Math.round(Math.hypot(c - cx0, (r - cy0) * 1.3) * 70)}ms"><circle cx="${x}" cy="${y}" r="${ion.r}" ${colors(ion)} stroke-width="6"/>${ionText(ion, x, y, Math.max(ion.r * 0.5, 30))}</g>`;
+    const fs = Math.max(ion.r * (ion.sym.length > 2 ? 0.38 : 0.5), 30);
+    s += `<g style="animation-delay:${Math.round(Math.hypot(c - cx0, (r - cy0) * 1.3) * 70)}ms"><circle cx="${x}" cy="${y}" r="${ion.r}" ${colors(ion)} stroke-width="6"/>${ionText(ion, x, y, fs)}</g>`;
   }
   const l = $('lattice');
   l.setAttribute('viewBox', `0 0 ${W} ${H}`);
   l.innerHTML = s;
 }
-function goTo(i) {
-  if (state.busy) return;
-  sortBack(() => {
-    state.task = i; state.hints = 0; state.done = false;
-    save(); $('actions').hidden = false; feedback(''); render();
-  });
+function showView() {
+  const L = M.lat;
+  $('bench-view').hidden = !!L; $('lattice-view').hidden = !L;
+  $('next').hidden = M !== PR; $('lat-back').hidden = M !== SB;
+  if (!L) return;
+  const { k, a, nk, na } = L, f = formulaHTML([{ id: k, n: nk }, { id: a, n: na }]);
+  drawLattice(k, a, nk, na);
+  $('lattice-title').textContent = M === PR ? 'Puzzle vollständig' : saltName(k, a);
+  $('lattice-text').innerHTML = `Im Salz liegen ${ionHTML(k)} und ${ionHTML(a)} im Verhältnis ${nk} : ${na} vor. Sie bilden ein Ionengitter, kein einzelnes Molekül. Die Formel ${f} beschreibt nur dieses Zahlenverhältnis.`;
+  $('lattice-cap').innerHTML = `Größen nach Ionenradien: ${ionHTML(k)} ${IONS[k].r} pm, ${ionHTML(a)} ${IONS[a].r} pm`
+    + (IONS[k].poly || IONS[a].poly ? ' (Ionengruppen als Kugel genähert)' : '');
+  $('next').textContent = PR.solved.length === TASKS.length ? 'Alle Aufgaben gelöst · Nochmal von vorn' : 'Nächste Aufgabe';
 }
 
+/* ---------- Zurücksortieren ---------- */
+function sortBack(after) {
+  busy = true;
+  M.lat = null; showView();
+  if (!M.pieces.length || reduced) { M.pieces = []; busy = false; svg.classList.remove('solved'); return after(); }
+  renderBench(); svg.classList.add('dragging');
+  const list = M.pieces;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    list.forEach((p, i) => {
+      const g = svg.querySelector(`.piece[data-uid="${p.uid}"]`), s = SLOTS[p.id];
+      if (!g || !s) return;
+      g.style.transition = `transform .55s cubic-bezier(.5, 0, .2, 1) ${i * 45}ms, opacity .2s ease ${550 + i * 45}ms`;
+      g.style.transform = `translate(${s.x}px,${s.y}px) scale(${MS})`;
+      g.style.opacity = 0;
+    });
+  }));
+  setTimeout(() => { M.pieces = []; busy = false; svg.classList.remove('dragging', 'solved'); after(); }, 650 + list.length * 45);
+}
+
+/* ---------- Aktionen ---------- */
+const locked = () => busy || !!M.lat || (M === PR && PR.done);
+function newPiece(id) {
+  if (locked()) return null;
+  if (M.pieces.length >= MAXP) { feedback('Mehr passt nicht auf die Werkbank. Leg zuerst ein Ion zurück.', 'alert'); return null; }
+  return { uid: ++uidc, id, x: 0, y: 0 };
+}
+function addAuto(id) {
+  const p = newPiece(id); if (!p) return;
+  if (autoPlace(p)) { M.pieces.push(p); refresh(); }
+  else feedback('Kein freier Platz mehr. Schiebe die Teile etwas zusammen.', 'alert');
+}
+function removePiece(p) { M.pieces = M.pieces.filter(q => q !== p); refresh(); }
+
+function check() {
+  if (locked()) return;
+  const t = TASKS[PR.task];
+  if (!PR.pieces.length) return feedback('Leg zuerst Puzzleteile auf die Werkbank.', 'alert');
+  const A = analyse(), ids = [...A.ks, ...A.as];
+  const wrong = ids.filter(id => id !== t.k && id !== t.a);
+  if (wrong.length) return feedback(`${wrong.map(ionHTML).join(' und ')} ${wrong.length > 1 ? 'gehören' : 'gehört'} nicht zu ${t.name}. Leg das Teil zurück in den Kasten.`, 'alert');
+  if (!ids.includes(t.k)) return feedback(`Es fehlt noch das Kation. Welches Metall steckt im Namen <b>${t.name}</b>?`, 'alert');
+  if (!ids.includes(t.a)) return feedback(`Es fehlt noch das Anion. Welches Ion steckt in der Endung <b>-${t.parts[1]}</b>?`, 'alert');
+  if (A.N.length < A.T.length && A.open === 0) return feedback(`${plural(A.loose, 'Stempel findet', 'Stempel finden')} keine Lücke. Brauchst du mehr Kationen?`, 'alert');
+  if (A.N.length > A.T.length && A.loose === 0) return feedback(`Es sind noch ${plural(A.open, 'Lücke', 'Lücken')} offen. Welche Teile passen hinein?`, 'alert');
+  if (A.open || A.loose) return feedback(A.N.length === A.T.length
+    ? 'Es gibt gleich viele Lücken wie Stempel, aber noch nicht alle Teile greifen ineinander. Schieb die Teile zusammen, bis jeder Stempel in einer Lücke steckt.'
+    : `Es sind noch ${plural(A.open, 'Lücke', 'Lücken')} offen und ${plural(A.loose, 'Stempel steckt', 'Stempel stecken')} nirgends. Stimmt die Anzahl der Teile?`, 'alert');
+  const nk = countOf(t.k), na = countOf(t.a);
+  if (gcd(nk, na) > 1) return feedback('Die Ladungen gleichen sich aus. Die Verhältnisformel gibt aber das kleinste ganzzahlige Verhältnis an. Geht es auch mit weniger Teilen?', 'alert');
+  PR.done = true;
+  if (!PR.solved.includes(PR.task)) PR.solved.push(PR.task);
+  feedback(''); renderHints(); renderBench(); renderDots();
+  $('pr-actions').hidden = true;
+  setTimeout(() => {
+    PR.lat = { k: t.k, a: t.a, nk, na };
+    if (M === PR) { showView(); $('next').focus({ preventScroll: true }); }
+  }, reduced ? 0 : 800);
+}
+function goTo(i) {
+  if (busy) return;
+  sortBack(() => {
+    PR.task = i; PR.hints = 0; PR.done = false;
+    $('pr-actions').hidden = M !== PR; feedback(''); renderAll();
+  });
+}
+function showLatticeSB() {
+  if (busy) return;
+  const A = analyse(), st = $('status');
+  if (!M.pieces.length) { st.className = 'status warn'; st.textContent = 'Leg zuerst Ionen auf die Werkbank.'; return; }
+  if (!A.complete) { st.className = 'status warn'; st.textContent = 'Erst wenn jeder Stempel in einer Lücke steckt, entsteht ein Salz.'; return; }
+  if (A.ks.length !== 1 || A.as.length !== 1) { st.className = 'status warn'; st.textContent = 'Das Gitter gibt es nur für eine Kationen- und eine Anionensorte.'; return; }
+  const nk = countOf(A.ks[0]), na = countOf(A.as[0]), g = gcd(nk, na);
+  SB.lat = { k: A.ks[0], a: A.as[0], nk: nk / g, na: na / g };
+  showView();
+  $('lat-back').focus({ preventScroll: true });
+}
+
+/* ---------- Modus ---------- */
+function setMode(name) {
+  if (busy) return;
+  M = name === 'practice' ? PR : SB;
+  closePick(false);
+  const sb = M === SB;
+  $('m-sandbox').setAttribute('aria-pressed', sb); $('m-practice').setAttribute('aria-pressed', !sb);
+  $('sb-top').hidden = !sb; $('pr-top').hidden = sb;
+  $('sb-actions').hidden = !sb; $('pr-actions').hidden = sb || PR.done;
+  $('mode-sub').textContent = sb ? 'Sandbox · Ionen aus dem Periodensystem kombinieren' : 'Übung · Name → Verhältnisformel';
+  feedback(''); showView(); renderAll();
+}
+
+/* ---------- Ereignisse ---------- */
+$('m-sandbox').addEventListener('click', () => setMode('sandbox'));
+$('m-practice').addEventListener('click', () => setMode('practice'));
+$('pse').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (chip) return toggleIon(chip.dataset.ion);
+  const b = e.target.closest('.el'); if (!b) return;
+  const sym = b.dataset.el, ions = EL_IONS[sym];
+  SB.cur = sym; infoMsg = '';
+  if (ions && ions.length > 1) { SB.pick = SB.pick === sym ? null : sym; renderPSE(); $('pick').querySelector('.tile')?.focus({ preventScroll: true }); return; }
+  SB.pick = null;
+  if (ions) toggleIon(ions[0]); else renderPSE();
+});
+$('pick').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) toggleIon(t.dataset.ion); });
+document.addEventListener('pointerdown', e => {
+  if (SB.pick && !e.target.closest('#pick') && !e.target.closest('.el')) { closePick(false); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && SB.pick) closePick(true); });
+window.addEventListener('resize', () => { if (SB.pick) renderPick(); });
+$('groups').addEventListener('click', e => {
+  const chip = e.target.closest('.chip'); if (!chip) return;
+  SB.cur = chip.dataset.ion; toggleIon(chip.dataset.ion);
+});
+$('sb-lattice').addEventListener('click', showLatticeSB);
+$('lat-back').addEventListener('click', () => { SB.lat = null; showView(); refresh(); });
+$('sb-clear').addEventListener('click', () => { if (!busy) sortBack(refresh); });
+$('sb-empty').addEventListener('click', () => {
+  if (busy) return;
+  sortBack(() => { SB.trayK = []; SB.trayA = []; SB.cur = null; SB.pick = null; infoMsg = ''; renderPSE(); refresh(); });
+});
 $('next').addEventListener('click', () => {
-  if (state.solved.length === TASKS.length) { state.solved = []; return goTo(0); }
-  let n = (state.task + 1) % TASKS.length;
-  for (let j = 0; j < TASKS.length && state.solved.includes(n); j++) n = (n + 1) % TASKS.length;
+  if (PR.solved.length === TASKS.length) { PR.solved = []; return goTo(0); }
+  let n = (PR.task + 1) % TASKS.length;
+  for (let j = 0; j < TASKS.length && PR.solved.includes(n); j++) n = (n + 1) % TASKS.length;
   goTo(n);
 });
 $('check').addEventListener('click', check);
-$('clear').addEventListener('click', () => { if (!locked()) sortBack(refresh); });
-$('hint').addEventListener('click', () => { if (state.hints < 3) { state.hints++; renderHints(); } });
+$('pr-clear').addEventListener('click', () => { if (!locked()) sortBack(refresh); });
+$('hint').addEventListener('click', () => { if (PR.hints < 3) { PR.hints++; renderHints(); } });
 $('dots').addEventListener('click', e => { const b = e.target.closest('.dot'); if (b) goTo(+b.dataset.i); });
 
-/* ---------- Ziehen und Ablegen ---------- */
+/* Ziehen und Ablegen */
 function svgPt(e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
 function onWorkArea(e) {
   const r = svg.getBoundingClientRect();
@@ -511,7 +846,6 @@ function drawPreview(p, c) {
   const g = $('preview'); if (!g) return;
   g.innerHTML = c ? `<path transform="translate(${c.x} ${c.y})" d="${piecePath(p)}" fill="none" style="stroke:var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>` : '';
 }
-
 let drag = null;
 svg.addEventListener('pointerdown', e => {
   if (e.button > 0 || locked()) return;
@@ -520,7 +854,7 @@ svg.addEventListener('pointerdown', e => {
   const pt = svgPt(e);
   drag = { slot: slot && slot.dataset.ion, x0: e.clientX, y0: e.clientY, moved: false, pid: e.pointerId };
   if (g) {
-    const p = state.pieces.find(q => q.uid === +g.dataset.uid); if (!p) { drag = null; return; }
+    const p = M.pieces.find(q => q.uid === +g.dataset.uid); if (!p) { drag = null; return; }
     Object.assign(drag, { p, g, ox: pt.x - p.x, oy: pt.y - p.y, nx: p.x, ny: p.y });
   }
   try { svg.setPointerCapture(e.pointerId); } catch (err) {}
@@ -534,7 +868,7 @@ svg.addEventListener('pointermove', e => {
     if (drag.slot) {
       const p = newPiece(drag.slot); if (!p) { drag = null; return; }
       p.x = pt.x - pw(p) / 2; p.y = pt.y - ph(p) / 2;
-      state.pieces.push(p); renderBench();
+      M.pieces.push(p); renderBench();
       Object.assign(drag, { p, g: svg.querySelector(`.piece[data-uid="${p.uid}"]`), ox: pt.x - p.x, oy: pt.y - p.y, isNew: true });
     }
     svg.classList.add('dragging'); svg.appendChild(drag.g);
@@ -550,7 +884,7 @@ function endDrag(e, cancel) {
   const d = drag; drag = null; svg.classList.remove('dragging');
   if (!d.moved) {
     if (d.slot) return addAuto(d.slot);
-    $('status').className = 'status'; $('status').textContent = 'Zum Entfernen legst du das Teil zurück in den Kasten.';
+    $('status').className = 'status'; $('status').textContent = 'Zum Entfernen legst du das Ion zurück in den Kasten.';
     return;
   }
   if (cancel) { if (d.isNew) return removePiece(d.p); return refresh(); }
@@ -564,9 +898,9 @@ svg.addEventListener('pointercancel', e => endDrag(e, true));
 svg.addEventListener('keydown', e => {
   if (locked()) return;
   const slot = e.target.closest('.slot');
-  if (slot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); addAuto(slot.dataset.ion); slot.dataset && svg.querySelector(`.slot[data-ion="${slot.dataset.ion}"]`)?.focus(); return; }
+  if (slot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const id = slot.dataset.ion; addAuto(id); svg.querySelector(`.slot[data-ion="${id}"]`)?.focus(); return; }
   const g = e.target.closest('.piece'); if (!g) return;
-  const p = state.pieces.find(q => q.uid === +g.dataset.uid); if (!p) return;
+  const p = M.pieces.find(q => q.uid === +g.dataset.uid); if (!p) return;
   const mv = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key];
   if (mv) {
     e.preventDefault();
@@ -579,10 +913,8 @@ svg.addEventListener('keydown', e => {
   }
 });
 
-if (state.solved.includes(state.task) && state.solved.length < TASKS.length) {
-  const n = TASKS.findIndex((t, i) => !state.solved.includes(i)); state.task = n < 0 ? 0 : n;
-}
-render();
+renderPSE();
+setMode(location.hash === '#uebung' ? 'practice' : 'sandbox');
 </script>
 </body>
 </html>

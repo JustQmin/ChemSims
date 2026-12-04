@@ -58,6 +58,7 @@ sub, sup { font-size: 0.68em; line-height: 0 }
 .tile { position: relative; aspect-ratio: 1; padding: 0; border: 1.5px solid var(--kat-line); border-radius: 6px; background: var(--kat-fill); color: var(--kat-ink);
   font-family: var(--f-display); font-weight: 600; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center }
 .tile sup { font-size: 0.55em; margin-left: 1px }
+.tile.a { border-color: var(--an-line); background: var(--an-fill); color: var(--an-ink) }
 .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink) }
 .tile[aria-pressed="true"]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink) }
 .pse { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 3px }
@@ -71,6 +72,7 @@ sub, sup { font-size: 0.68em; line-height: 0 }
 .el.ng { background: var(--tray) }
 .el.k { background: var(--kat-fill); border-color: var(--kat-line); color: var(--kat-ink) }
 .el.a { background: var(--an-fill); border-color: var(--an-line); color: var(--an-ink) }
+.el.ka { background: linear-gradient(135deg, var(--kat-fill) 50%, var(--an-fill) 50%); border-color: var(--line-strong); color: var(--ink) }
 .el.k:hover, .el.a:hover { box-shadow: inset 0 0 0 1px currentColor }
 .el.sel { box-shadow: inset 0 0 0 3px var(--ink) }
 .el.sel::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink) }
@@ -87,6 +89,7 @@ sub, sup { font-size: 0.68em; line-height: 0 }
 .chip { font: 600 15px var(--f-display); min-height: 34px; padding: 4px 12px; border-radius: 8px; cursor: pointer; background: var(--surface) }
 .chip.k { border: 1.5px solid var(--kat-line); color: var(--kat-ink) }
 .chip.a { border: 1.5px solid var(--an-line); color: var(--an-ink) }
+.chip.more { border: 1.5px dashed var(--line-strong); color: var(--muted); font-family: var(--f-body); font-weight: 700; font-size: 14px }
 .chip.k[aria-pressed="true"] { background: var(--kat-fill); box-shadow: inset 0 0 0 1.5px var(--kat-line) }
 .chip.a[aria-pressed="true"] { background: var(--an-fill); box-shadow: inset 0 0 0 1.5px var(--an-line) }
 .info .chips .chip { font-size: clamp(12px, 1.7cqw, 15px); min-height: 30px }
@@ -259,13 +262,20 @@ const ELS = [];
 const Kat = (sym, q, el, r, roman) => ({ sym, q, t: 'k', el, r, roman });
 const Ani = (sym, q, stem, r) => ({ sym, q, t: 'a', stem, r });
 const IONS = {
+  Hp: Kat('H', 1, 'Wasserstoff', 40), Hh: Ani('H', 1, 'hydrid', 140),
   Li: Kat('Li', 1, 'Lithium', 76), Na: Kat('Na', 1, 'Natrium', 102), K: Kat('K', 1, 'Kalium', 138), Rb: Kat('Rb', 1, 'Rubidium', 152), Cs: Kat('Cs', 1, 'Caesium', 167),
   Mg: Kat('Mg', 2, 'Magnesium', 72), Ca: Kat('Ca', 2, 'Calcium', 100), Sr: Kat('Sr', 2, 'Strontium', 118), Ba: Kat('Ba', 2, 'Barium', 135),
   Be: Kat('Be', 2, 'Beryllium', 45), Al: Kat('Al', 3, 'Aluminium', 54),
   Sc: Kat('Sc', 3, 'Scandium', 75), Y: Kat('Y', 3, 'Yttrium', 90), La: Kat('La', 3, 'Lanthan', 103),
   Ti2: Kat('Ti', 2, 'Titan', 86, 'II'), Ti3: Kat('Ti', 3, 'Titan', 67, 'III'), Ti4: Kat('Ti', 4, 'Titan', 61, 'IV'),
   Zr: Kat('Zr', 4, 'Zirconium', 72), Hf: Kat('Hf', 4, 'Hafnium', 71),
-  V2: Kat('V', 2, 'Vanadium', 79, 'II'), V3: Kat('V', 3, 'Vanadium', 64, 'III'),
+  V2: Kat('V', 2, 'Vanadium', 79, 'II'), V3: Kat('V', 3, 'Vanadium', 64, 'III'), V5: Kat('V', 5, 'Vanadium', 54, 'V'),
+  Nb5: Kat('Nb', 5, 'Niob', 64, 'V'), Ta5: Kat('Ta', 5, 'Tantal', 64, 'V'),
+  Mo4: Kat('Mo', 4, 'Molybdän', 65, 'IV'), Mo6: Kat('Mo', 6, 'Molybdän', 59, 'VI'),
+  W4: Kat('W', 4, 'Wolfram', 66, 'IV'), W6: Kat('W', 6, 'Wolfram', 60, 'VI'),
+  Tc4: Kat('Tc', 4, 'Technetium', 65, 'IV'), Re4: Kat('Re', 4, 'Rhenium', 63, 'IV'), Re6: Kat('Re', 6, 'Rhenium', 55, 'VI'),
+  Ru3: Kat('Ru', 3, 'Ruthenium', 68, 'III'), Ru4: Kat('Ru', 4, 'Ruthenium', 62, 'IV'), Os4: Kat('Os', 4, 'Osmium', 63, 'IV'),
+  Rh3: Kat('Rh', 3, 'Rhodium', 67, 'III'), Ir3: Kat('Ir', 3, 'Iridium', 68, 'III'), Ir4: Kat('Ir', 4, 'Iridium', 63, 'IV'),
   Cr2: Kat('Cr', 2, 'Chrom', 80, 'II'), Cr3: Kat('Cr', 3, 'Chrom', 62, 'III'),
   Mn2: Kat('Mn', 2, 'Mangan', 83, 'II'), Mn3: Kat('Mn', 3, 'Mangan', 65, 'III'), Mn4: Kat('Mn', 4, 'Mangan', 53, 'IV'),
   Fe2: Kat('Fe', 2, 'Eisen', 78, 'II'), Fe3: Kat('Fe', 3, 'Eisen', 65, 'III'),
@@ -274,7 +284,8 @@ const IONS = {
   Pt2: Kat('Pt', 2, 'Platin', 80, 'II'), Pt4: Kat('Pt', 4, 'Platin', 63, 'IV'),
   Cu1: Kat('Cu', 1, 'Kupfer', 77, 'I'), Cu2: Kat('Cu', 2, 'Kupfer', 73, 'II'),
   Ag: Kat('Ag', 1, 'Silber', 115), Au1: Kat('Au', 1, 'Gold', 137, 'I'), Au3: Kat('Au', 3, 'Gold', 85, 'III'),
-  Zn: Kat('Zn', 2, 'Zink', 74), Cd: Kat('Cd', 2, 'Cadmium', 95), Hg2: Kat('Hg', 2, 'Quecksilber', 102, 'II'),
+  Zn: Kat('Zn', 2, 'Zink', 74), Cd: Kat('Cd', 2, 'Cadmium', 95), Hg1: { ...Kat('Hg2', 2, 'Quecksilber', 150, 'I'), poly: true, ox: 1 }, Hg2: Kat('Hg', 2, 'Quecksilber', 102, 'II'),
+  Sb3: Kat('Sb', 3, 'Antimon', 76, 'III'),
   Ga: Kat('Ga', 3, 'Gallium', 62), In: Kat('In', 3, 'Indium', 80),
   Tl1: Kat('Tl', 1, 'Thallium', 150, 'I'), Tl3: Kat('Tl', 3, 'Thallium', 89, 'III'),
   Sn2: Kat('Sn', 2, 'Zinn', 118, 'II'), Sn4: Kat('Sn', 4, 'Zinn', 69, 'IV'),
@@ -285,13 +296,25 @@ const IONS = {
   F: Ani('F', 1, 'fluorid', 133), Cl: Ani('Cl', 1, 'chlorid', 181), Br: Ani('Br', 1, 'bromid', 196), I: Ani('I', 1, 'iodid', 220),
   OH: { ...Ani('OH', 1, 'hydroxid', 133), poly: true }, NO3: { ...Ani('NO3', 1, 'nitrat', 179), poly: true },
   CO3: { ...Ani('CO3', 2, 'carbonat', 178), poly: true }, SO4: { ...Ani('SO4', 2, 'sulfat', 258), poly: true },
-  PO4: { ...Ani('PO4', 3, 'phosphat', 238), poly: true }
+  PO4: { ...Ani('PO4', 3, 'phosphat', 238), poly: true },
+  Se: Ani('Se', 2, 'selenid', 198), Te: Ani('Te', 2, 'tellurid', 221)
 };
-const EL_IONS = { Li: ['Li'], Na: ['Na'], K: ['K'], Rb: ['Rb'], Cs: ['Cs'], Be: ['Be'], Mg: ['Mg'], Ca: ['Ca'], Sr: ['Sr'], Ba: ['Ba'], Al: ['Al'],
-  Sc: ['Sc'], Y: ['Y'], La: ['La'], Ti: ['Ti2', 'Ti3', 'Ti4'], Zr: ['Zr'], Hf: ['Hf'], V: ['V2', 'V3'], Cr: ['Cr2', 'Cr3'], Mn: ['Mn2', 'Mn3', 'Mn4'],
+const G = (sym, q, stem, r) => ({ ...Ani(sym, q, stem, r), poly: true });
+Object.assign(IONS, {
+  HCO3: G('HCO3', 1, 'hydrogencarbonat', 156), CH3COO: G('CH3COO', 1, 'acetat', 162),
+  NO2: G('NO2', 1, 'nitrit', 192), SO3: G('SO3', 2, 'sulfit', 200), HSO4: G('HSO4', 1, 'hydrogensulfat', 221),
+  S2O3: G('S2O3', 2, 'thiosulfat', 251), HPO4: G('HPO4', 2, 'hydrogenphosphat', 200), H2PO4: G('H2PO4', 1, 'dihydrogenphosphat', 213),
+  CN: G('CN', 1, 'cyanid', 191), SCN: G('SCN', 1, 'thiocyanat', 213),
+  ClO: G('ClO', 1, 'hypochlorit', 180), ClO3: G('ClO3', 1, 'chlorat', 171), ClO4: G('ClO4', 1, 'perchlorat', 240),
+  MnO4: G('MnO4', 1, 'permanganat', 240), CrO4: G('CrO4', 2, 'chromat', 256), Cr2O7: G('Cr2O7', 2, 'dichromat', 280),
+  O2: G('O2', 2, 'peroxid', 173)
+});
+const EL_IONS = { H: ['Hp', 'Hh'], Li: ['Li'], Na: ['Na'], K: ['K'], Rb: ['Rb'], Cs: ['Cs'], Be: ['Be'], Mg: ['Mg'], Ca: ['Ca'], Sr: ['Sr'], Ba: ['Ba'], Al: ['Al'],
+  Sc: ['Sc'], Y: ['Y'], La: ['La'], Ti: ['Ti2', 'Ti3', 'Ti4'], Zr: ['Zr'], Hf: ['Hf'], V: ['V2', 'V3', 'V5'], Nb: ['Nb5'], Ta: ['Ta5'], Mo: ['Mo4', 'Mo6'], W: ['W4', 'W6'], Tc: ['Tc4'], Re: ['Re4', 'Re6'], Ru: ['Ru3', 'Ru4'], Os: ['Os4'], Rh: ['Rh3'], Ir: ['Ir3', 'Ir4'], Cr: ['Cr2', 'Cr3'], Mn: ['Mn2', 'Mn3', 'Mn4'],
   Fe: ['Fe2', 'Fe3'], Co: ['Co2', 'Co3'], Ni: ['Ni2'], Pd: ['Pd2'], Pt: ['Pt2', 'Pt4'], Cu: ['Cu1', 'Cu2'], Ag: ['Ag'], Au: ['Au1', 'Au3'],
-  Zn: ['Zn'], Cd: ['Cd'], Hg: ['Hg2'], Ga: ['Ga'], In: ['In'], Tl: ['Tl1', 'Tl3'], Sn: ['Sn2', 'Sn4'], Pb: ['Pb2', 'Pb4'], Bi: ['Bi3'], N: ['N'], P: ['P'], O: ['O'], S: ['S'], F: ['F'], Cl: ['Cl'], Br: ['Br'], I: ['I'] };
-const GROUP_IONS = ['NH4', 'OH', 'NO3', 'CO3', 'SO4', 'PO4'];
+  Zn: ['Zn'], Cd: ['Cd'], Hg: ['Hg1', 'Hg2'], Sb: ['Sb3'], Se: ['Se'], Te: ['Te'], Ga: ['Ga'], In: ['In'], Tl: ['Tl1', 'Tl3'], Sn: ['Sn2', 'Sn4'], Pb: ['Pb2', 'Pb4'], Bi: ['Bi3'], N: ['N'], P: ['P'], O: ['O'], S: ['S'], F: ['F'], Cl: ['Cl'], Br: ['Br'], I: ['I'] };
+const GROUP_MAIN = ['NH4', 'OH', 'NO3', 'CO3', 'HCO3', 'SO4', 'PO4', 'CH3COO'];
+const GROUP_MORE = ['NO2', 'SO3', 'HSO4', 'S2O3', 'HPO4', 'H2PO4', 'CN', 'SCN', 'ClO', 'ClO3', 'ClO4', 'MnO4', 'CrO4', 'Cr2O7', 'O2'];
 
 const TASKS = [
   { name: 'Natriumchlorid', k: 'Na', a: 'Cl', parts: ['Natrium', 'chlorid'], ctx: 'Kochsalz' },
@@ -306,12 +329,13 @@ const TASKS = [
   { name: 'Aluminiumoxid', k: 'Al', a: 'O', parts: ['Aluminium', 'oxid'], ctx: 'Korund, entsteht auch bei der Thermitreaktion' }
 ];
 
-const U = 40, WK = 100, WA = 96, R = 11, GAP = 2, VBW = 720, VBH = 380, SNAP = 30, MAXP = 12;
+const U = 40, WK = 100, WA = 96, R = 11, GAP = 2, VBW = 720, VBH0 = 380, MAXQ = 16, SNAP = 30, MAXP = 12;
+let VBH = VBH0;
 const BOXW = 168, WX0 = BOXW + 12, WX1 = VBW - BOXW - 12, MS = 0.6;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Zustand je Modus – nichts wird gespeichert */
-const SB = { name: 'sandbox', pieces: [], trayK: ['Na', 'Mg', 'Al'], trayA: ['Cl', 'O'], lat: null, cur: null, pick: null };
+const SB = { name: 'sandbox', pieces: [], trayK: [], trayA: [], lat: null, cur: null, pick: null, moreGroups: false };
 const PR = { name: 'practice', pieces: [], trayK: ['Na', 'K', 'Ag', 'Mg', 'Ca', 'Zn', 'Al'], trayA: ['F', 'Cl', 'Br', 'I', 'O', 'S'],
   task: 0, solved: [], hints: 0, done: false, lat: null };
 let M = SB, busy = false, uidc = 0, SLOTS = {};
@@ -364,7 +388,7 @@ function ionText(ion, cx, cy, fs) {
 }
 const colors = ion => ion.t === 'k' ? 'style="fill:var(--kat-fill);stroke:var(--kat-line)"' : 'style="fill:var(--an-fill);stroke:var(--an-line)"';
 const pieceInner = p => {
-  const ion = IONS[p.id], fs = ion.sym.length > 2 ? 19 : 22;
+  const ion = IONS[p.id], L = ion.sym.length, fs = L <= 2 ? 22 : L <= 4 ? 19 : 15.5;
   return `<path d="${piecePath(p)}" ${colors(ion)} stroke-width="2"/>${ionText(ion, isK(p) ? WK / 2 - 6 : WA / 2 + 4, ion.q * U / 2, fs)}`;
 };
 
@@ -378,7 +402,7 @@ function computeSlots(trayK, trayA) {
       const c = cols[0] <= cols[1] ? 0 : 1;
       S[id] = { x: colX[c], y: 52 + cols[c] };
       cols[c] += IONS[id].q * U * MS + 16;
-      if (52 + cols[c] - 16 > VBH - 14) ok = false;
+      if (52 + cols[c] - 16 > VBH0 - 14) ok = false;
     }
   }
   return { S, ok };
@@ -493,7 +517,7 @@ const countOf = id => M.pieces.filter(p => p.id === id).length;
 function elClass(e) {
   const ions = EL_IONS[e.sym];
   if (!ions) return e.g === 18 ? 'ng' : '';
-  return IONS[ions[0]].t;
+  return new Set(ions.map(id => IONS[id].t)).size > 1 ? 'ka' : IONS[ions[0]].t;
 }
 const inTray = id => (IONS[id].t === 'k' ? SB.trayK : SB.trayA).includes(id);
 function renderPSE() {
@@ -501,7 +525,8 @@ function renderPSE() {
   for (let g = 1; g <= 18; g++) h += `<div class="gh" style="grid-column:${g};grid-row:1">${MAIN[g] || ''}</div>`;
   for (const e of ELS) {
     const ions = EL_IONS[e.sym] || [], cls = elClass(e), sel = ions.some(inTray);
-    const charge = ions.length > 1 ? ions.map(id => IONS[id].q).join('/') + sign(IONS[ions[0]]) : ions.length ? chargeStr(IONS[ions[0]]) : '';
+    const mixed = new Set(ions.map(id => IONS[id].t)).size > 1;
+    const charge = mixed ? ions.map(id => chargeStr(IONS[id])).join('/') : ions.length > 1 ? ions.map(id => IONS[id].ox || IONS[id].q).join('/') + sign(IONS[ions[0]]) : ions.length ? chargeStr(IONS[ions[0]]) : '';
     const label = `${e.sym}, ${NAMES[e.sym]}` + (ions.length ? `, bildet ${ions.map(ionPlain).join(' oder ')}` : '');
     h += `<button class="el ${cls}${sel ? ' sel' : ''}${SB.cur === e.sym ? ' cur' : ''}" data-el="${e.sym}" style="grid-column:${e.g};grid-row:${e.p + 1}"`
        + `${ions.length === 1 ? ` aria-pressed="${sel}"` : ''} aria-label="${label}" title="${NAMES[e.sym]}">`
@@ -510,19 +535,21 @@ function renderPSE() {
   h += `<div class="info" id="info" aria-live="polite"></div>`;
   $('pse').innerHTML = h;
   renderPick();
-  $('groups').innerHTML = GROUP_IONS.map(id =>
-    `<button class="chip ${IONS[id].t}" data-ion="${id}" aria-pressed="${inTray(id)}" aria-label="${ionPlain(id)}, ${ionName(id)}">${ionHTML(id)}</button>`).join('');
+  const shown = [...GROUP_MAIN, ...GROUP_MORE.filter(id => SB.moreGroups || inTray(id))];
+  $('groups').innerHTML = shown.map(id =>
+    `<button class="chip ${IONS[id].t}" data-ion="${id}" aria-pressed="${inTray(id)}" aria-label="${ionPlain(id)}, ${ionName(id)}">${ionHTML(id)}</button>`).join('')
+    + `<button class="chip more" id="more-groups" aria-expanded="${SB.moreGroups}">${SB.moreGroups ? 'Weniger' : `${GROUP_MORE.length} weitere`}</button>`;
   renderInfo();
 }
 function renderPick() {
   const pk = $('pick'), sym = SB.pick;
   if (!sym) { pk.hidden = true; return; }
   const cell = $('pse').querySelector(`.el[data-el="${sym}"]`), w = Math.max(56, cell.offsetWidth * 1.3);
-  pk.innerHTML = EL_IONS[sym].map(id => `<button class="tile" data-ion="${id}" aria-pressed="${inTray(id)}" aria-label="${ionPlain(id)}, ${ionName(id)}" style="width:${w}px;font-size:${w * 0.34}px">${ionHTML(id)}</button>`).join('');
+  pk.innerHTML = EL_IONS[sym].map(id => `<button class="tile ${IONS[id].t}" data-ion="${id}" aria-pressed="${inTray(id)}" aria-label="${ionPlain(id)}, ${ionName(id)}" style="width:${w}px;font-size:${w * 0.34}px">${ionHTML(id)}</button>`).join('');
   pk.hidden = false;
   const wrap = pk.parentElement, pw2 = pk.offsetWidth, ph2 = pk.offsetHeight;
   let left = cell.offsetLeft + cell.offsetWidth / 2 - pw2 / 2, top = cell.offsetTop - ph2 - 6;
-  if (top < 0) top = cell.offsetTop + cell.offsetHeight + 6;
+  if (top < 0) { top = cell.offsetTop; left = cell.offsetLeft + cell.offsetWidth + 6; }
   pk.style.left = Math.max(0, Math.min(left, wrap.offsetWidth - pw2)) + 'px';
   pk.style.top = top + 'px';
 }
@@ -538,26 +565,13 @@ function renderInfo() {
   const c = SB.cur;
   let h;
   if (!c) {
-    h = `<div class="head">Ionen aus dem Periodensystem</div><p>Tippe ein farbiges Element an. Sein Ion kommt in den passenden Kasten auf der Werkbank. Nochmal antippen nimmt es wieder heraus.</p>`;
+    h = `<div class="head">Ionen aus dem Periodensystem</div><p>Element antippen: Das Ion kommt in den Kasten. Nochmal antippen nimmt es heraus.</p>`;
   } else if (IONS[c] && IONS[c].poly) {
-    const i = IONS[c], art = ['', 'einfach', 'zweifach', 'dreifach'][i.q], ladung = i.t === 'k' ? 'positiv' : 'negativ';
-    h = `<div class="head">${ionName(c)}<small>Ionengruppe</small></div>`
-      + `<p>Mehrere Atome bilden zusammen ein Ion, das als Ganzes ${art} ${ladung} geladen ist. Kommt es mehrfach in einer Formel vor, steht es in Klammern.</p>`
-      + `<div class="chips">${chipHTML(c)}</div>`;
+    h = `<div class="head">${ionName(c)}<small>Ionengruppe</small></div><div class="chips">${chipHTML(c)}</div>`;
   } else {
-    const ions = EL_IONS[c], name = NAMES[c], e = ELS.find(x => x.sym === c);
-    const where = MAIN[e.g] ? `Hauptgruppe ${MAIN[e.g]}` : 'Nebengruppe';
-    h = `<div class="head">${name}<small>${where}</small></div>`;
-    if (!ions) {
-      h += `<p>${e.g === 18 ? `${name} ist ein Edelgas und bildet keine Ionen.` : `${name} ist hier nicht als Ion auswählbar.`}</p>`;
-    } else if (ions.length === 1) {
-      const id = ions[0], i = IONS[id], eN = i.q > 1 ? `${i.q} e<sup>−</sup>` : 'e<sup>−</sup>';
-      h += i.t === 'k'
-        ? `<div class="eq">${c} → ${ionHTML(id)} + ${eN}</div><p>Das ${name}-Atom gibt ${elektronen(i.q)} ab.</p>`
-        : `<div class="eq">${c} + ${eN} → ${ionHTML(id)}</div><p>Das ${name}-Atom nimmt ${elektronen(i.q)} auf.</p>`;
-      h += `<div class="chips">${chipHTML(id)}</div>`;
-    } else {
-    }
+    const ions = EL_IONS[c], e = ELS.find(x => x.sym === c);
+    h = `<div class="head">${NAMES[c]}<small>${MAIN[e.g] ? `Hauptgruppe ${MAIN[e.g]}` : 'Nebengruppe'}</small></div>`;
+    if (ions && ions.length === 1) h += `<div class="chips">${chipHTML(ions[0])}</div>`;
   }
   if (infoMsg) h += `<p class="warn">${infoMsg}</p>`;
   box.innerHTML = h;
@@ -591,6 +605,8 @@ function renderTask() {
   $('task-ctx').textContent = t.ctx;
 }
 function renderBench() {
+  fitBench();
+  svg.setAttribute('viewBox', `0 0 ${VBW} ${VBH}`);
   SLOTS = computeSlots(M.trayK, M.trayA).S;
   const A = analyse();
   let s = `<defs><pattern id="pegs" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.3" style="fill:var(--line)"/></pattern></defs>`
@@ -683,7 +699,7 @@ function drawLattice(k, a, nk, na) {
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const id = seq[(c + r) % len] === 'k' ? k : a, ion = IONS[id];
     const x = p / 2 + c * p, y = p / 2 + r * p;
-    const fs = Math.max(ion.r * (ion.sym.length > 2 ? 0.38 : 0.5), 30);
+    const L = ion.sym.length, fs = Math.max(ion.r * (L <= 2 ? 0.5 : L <= 4 ? 0.38 : 0.3), 30);
     s += `<g style="animation-delay:${Math.round(Math.hypot(c - cx0, (r - cy0) * 1.3) * 70)}ms"><circle cx="${x}" cy="${y}" r="${ion.r}" ${colors(ion)} stroke-width="6"/>${ionText(ion, x, y, fs)}</g>`;
   }
   const l = $('lattice');
@@ -725,9 +741,15 @@ function sortBack(after) {
 
 /* ---------- Aktionen ---------- */
 const locked = () => busy || !!M.lat || (M === PR && PR.done);
+const sideSum = (t, extra) => M.pieces.reduce((n, p) => n + (IONS[p.id].t === t ? IONS[p.id].q : 0), 0) + (extra && IONS[extra].t === t ? IONS[extra].q : 0);
+function fitBench(extra) {
+  const bottom = Math.max(0, ...M.pieces.map(p => p.y + ph(p)));
+  VBH = Math.max(VBH0, Math.max(sideSum('k', extra), sideSum('a', extra)) * U + 64, bottom + 8);
+}
 function newPiece(id) {
   if (locked()) return null;
-  if (M.pieces.length >= MAXP) { feedback('Mehr passt nicht auf die Werkbank. Leg zuerst ein Ion zurück.', 'alert'); return null; }
+  if (M.pieces.length >= MAXP || sideSum(IONS[id].t, id) > MAXQ) { feedback('Mehr passt nicht auf die Werkbank. Leg zuerst ein Ion zurück.', 'alert'); return null; }
+  fitBench(id);
   return { uid: ++uidc, id, x: 0, y: 0 };
 }
 function addAuto(id) {
@@ -814,6 +836,7 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && SB.pick) closePick(true); });
 window.addEventListener('resize', () => { if (SB.pick) renderPick(); });
 $('groups').addEventListener('click', e => {
+  if (e.target.closest('#more-groups')) { SB.moreGroups = !SB.moreGroups; renderPSE(); $('more-groups').focus(); return; }
   const chip = e.target.closest('.chip'); if (!chip) return;
   SB.cur = chip.dataset.ion; toggleIon(chip.dataset.ion);
 });

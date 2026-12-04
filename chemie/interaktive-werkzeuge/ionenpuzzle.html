@@ -9,13 +9,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600&display=swap">
 <style>
-/* Layout: Kopfzeile mit Modusschalter; Sandbox: Periodensystem (Info im Leerraum), darunter Werkbank mit Kästen links/rechts, darunter Formel und Name. Übung: Aufgabe statt PSE. */
+/* Layout: schmale Kopfzeile mit "+ Bausteine", darunter groß die Werkbank (Kationen-Kasten links, Anionen-Kasten rechts),
+   darunter Formel und Name. Das Periodensystem öffnet sich als Popup. */
 :root {
   --bg: #EDF1F4; --surface: #FFFFFF; --ink: #17212B; --muted: #55616D; --faint: #8A96A1;
   --line: #D2DAE0; --line-strong: #A9B5BF; --tray: #F4F6F8;
   --kat-fill: #F7D3CB; --kat-line: #C0391F; --kat-ink: #5A1408;
   --an-fill: #CFE4F3; --an-line: #0072B2; --an-ink: #08324F;
-  --ok: #1D7549; --ok-bg: #DDF1E5; --alert: #8E3A9E; --alert-bg: #F2E4F5;
+  --ok: #1D7549; --alert: #8E3A9E; --alert-bg: #F2E4F5; --scrim: rgba(16, 22, 28, .5);
   --f-display: "Lexend", "Atkinson Hyperlegible", system-ui, sans-serif;
   --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
 }
@@ -24,104 +25,45 @@
   --line: #2C3843; --line-strong: #4A5966; --tray: #141B22;
   --kat-fill: #5A2117; --kat-line: #F0896C; --kat-ink: #FDE3DC;
   --an-fill: #163A55; --an-line: #56B4E9; --an-ink: #DDF0FC;
-  --ok: #5CC48B; --ok-bg: #15352A; --alert: #D79BE3; --alert-bg: #33203A; color-scheme: dark } }
+  --ok: #5CC48B; --alert: #D79BE3; --alert-bg: #33203A; --scrim: rgba(0, 0, 0, .65); color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #10161C; --surface: #19222A; --ink: #E6ECF1; --muted: #9BA8B4; --faint: #66737F;
   --line: #2C3843; --line-strong: #4A5966; --tray: #141B22;
   --kat-fill: #5A2117; --kat-line: #F0896C; --kat-ink: #FDE3DC;
   --an-fill: #163A55; --an-line: #56B4E9; --an-ink: #DDF0FC;
-  --ok: #5CC48B; --ok-bg: #15352A; --alert: #D79BE3; --alert-bg: #33203A; color-scheme: dark }
+  --ok: #5CC48B; --alert: #D79BE3; --alert-bg: #33203A; --scrim: rgba(0, 0, 0, .65); color-scheme: dark }
 
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.55 }
-.app { max-width: 1080px; margin: 0 auto; padding-block: 20px 48px; display: flex; flex-direction: column; gap: 16px;
+.app { max-width: 1240px; margin: 0 auto; padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
 h1, h2 { font-family: var(--f-display); font-weight: 600; margin: 0; text-wrap: balance }
-h1 { font-size: 1.7rem; letter-spacing: -0.01em }
-h2 { font-size: 1.1rem }
+h1 { font-size: 1.5rem; letter-spacing: -0.01em }
+h2 { font-size: 1.2rem }
 sub, sup { font-size: 0.68em; line-height: 0 }
 :focus-visible { outline: 3px solid var(--an-line); outline-offset: 2px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
 
-.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between }
-.mode { color: var(--muted); font-size: 0.95rem; margin-top: 2px }
-.seg { display: inline-flex; gap: 3px; padding: 3px; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--surface) }
-.seg button { font: 700 15px var(--f-body); padding: 8px 18px; min-height: 40px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface) }
-
-/* Periodensystem */
-.pse-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 12px }
-.pse-scroll { overflow-x: auto; margin: -2px; padding: 2px }
-.pse-wrap { min-width: 600px; container-type: inline-size; position: relative }
-.pick { position: absolute; z-index: 5; display: flex; gap: 6px; padding: 6px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 10px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .18) }
-.tile { position: relative; aspect-ratio: 1; padding: 0; border: 1.5px solid var(--kat-line); border-radius: 6px; background: var(--kat-fill); color: var(--kat-ink);
-  font-family: var(--f-display); font-weight: 600; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center }
-.tile sup { font-size: 0.55em; margin-left: 1px }
-.tile.a { border-color: var(--an-line); background: var(--an-fill); color: var(--an-ink) }
-.tile[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink) }
-.tile[aria-pressed="true"]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink) }
-.pse { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 3px }
-.gh { text-align: center; font: 600 clamp(10px, 1.3cqw, 13px) var(--f-display); color: var(--muted); padding-bottom: 1px }
-.el { position: relative; aspect-ratio: 1 / 1.06; min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: 4px;
-  background: var(--surface); color: var(--faint); cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: var(--f-body) }
-.el .s { font: 600 clamp(12px, 2.05cqw, 21px) var(--f-display); line-height: 1; margin-top: -10% }
-.el .z, .el .c { position: absolute; font-size: clamp(8px, 1.05cqw, 11px); line-height: 1.1; font-variant-numeric: tabular-nums }
-.el .z { top: 2px; left: 3px; opacity: .8 }
-.el .c { bottom: 3px; left: 0; right: 0; text-align: center; font-weight: 700 }
-.el.ng { background: var(--tray) }
-.el.k { background: var(--kat-fill); border-color: var(--kat-line); color: var(--kat-ink) }
-.el.a { background: var(--an-fill); border-color: var(--an-line); color: var(--an-ink) }
-.el.ka { background: linear-gradient(135deg, var(--kat-fill) 50%, var(--an-fill) 50%); border-color: var(--line-strong); color: var(--ink) }
-.el.k:hover, .el.a:hover { box-shadow: inset 0 0 0 1px currentColor }
-.el.sel { box-shadow: inset 0 0 0 3px var(--ink) }
-.el.sel::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink) }
-.el.cur { outline: 2px dashed var(--ink); outline-offset: 1px }
-.info { grid-column: 3 / 13; grid-row: 2 / 5; background: var(--tray); padding: clamp(6px, 1.2cqw, 12px) clamp(8px, 1.5cqw, 16px);
-  font-size: clamp(11px, 1.55cqw, 15px); line-height: 1.4; overflow: hidden; display: flex; flex-direction: column; gap: 4px; min-width: 0 }
-.info .head { font: 600 clamp(13px, 1.9cqw, 18px) var(--f-display) }
-.info .head small { font: 400 clamp(10px, 1.35cqw, 13px) var(--f-body); color: var(--muted); margin-left: 6px }
-.info .eq { font: 600 clamp(13px, 2cqw, 19px) var(--f-display) }
-.info p { margin: 0 }
-.info .warn { color: var(--alert); font-weight: 700 }
-
-.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
-.chip { font: 600 15px var(--f-display); min-height: 34px; padding: 4px 12px; border-radius: 8px; cursor: pointer; background: var(--surface) }
-.chip.k { border: 1.5px solid var(--kat-line); color: var(--kat-ink) }
-.chip.a { border: 1.5px solid var(--an-line); color: var(--an-ink) }
-.chip.more { border: 1.5px dashed var(--line-strong); color: var(--muted); font-family: var(--f-body); font-weight: 700; font-size: 14px }
-.chip.k[aria-pressed="true"] { background: var(--kat-fill); box-shadow: inset 0 0 0 1.5px var(--kat-line) }
-.chip.a[aria-pressed="true"] { background: var(--an-fill); box-shadow: inset 0 0 0 1.5px var(--an-line) }
-.info .chips .chip { font-size: clamp(12px, 1.7cqw, 15px); min-height: 30px }
-.pse-foot { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between }
-.foot-label { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; margin-right: 4px }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; color: var(--muted) }
-.legend span { display: inline-flex; align-items: center; gap: 6px }
-.legend i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line) }
-.legend i.k { background: var(--kat-fill); border-color: var(--kat-line) }
-.legend i.a { background: var(--an-fill); border-color: var(--an-line) }
-
-/* Übung */
-.pr-top { display: flex; flex-direction: column; gap: 12px }
-.dots { display: flex; flex-wrap: wrap; gap: 6px }
-.dot { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface);
-  color: var(--muted); font: 700 14px var(--f-body); cursor: pointer; font-variant-numeric: tabular-nums }
-.dot.done { background: var(--ok-bg); border-color: var(--ok); color: var(--ok) }
-.dot.cur { border: 2.5px solid var(--ink); color: var(--ink) }
-.box { background: var(--surface); border-left: 4px solid var(--ink); border-radius: 0; padding: 14px 16px }
-.task-label { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums }
-.task-name { font-family: var(--f-display); font-weight: 600; font-size: 1.9rem; line-height: 1.2; margin: 2px 0; overflow-wrap: anywhere }
-.task-ctx { color: var(--muted); margin: 0 }
+.top { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between }
+.btn { font: 700 16px var(--f-body); padding: 10px 16px; min-height: 44px; border-radius: 8px; border: 1.5px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); cursor: pointer }
+.btn:hover { border-color: var(--ink) }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink) }
+.btn .plus { font-size: 1.2em; line-height: 0; margin-right: 6px; vertical-align: -0.05em }
 
 /* Werkbank */
-.bench { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 12px }
+.bench { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 10px }
+.stage { position: relative }
 #bench { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none }
 #bench .piece, #bench .slot { cursor: grab }
 #bench .piece:focus, #bench .slot:focus { outline: none }
 #bench .piece:focus-visible > path, #bench .slot:focus-visible > path:last-of-type { stroke-width: 4 }
 #bench .slot:hover > path:last-of-type { stroke-width: 3 }
 #bench.dragging #markers { display: none }
-#bench.solved .piece > path { stroke: var(--ok); stroke-width: 3 }
+.cta { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center }
+.cta .btn { font-size: clamp(16px, 2.2vw, 21px); padding: 14px 26px; min-height: 56px; border-radius: 12px }
+.cta p { margin: 0; color: var(--muted); font-size: 0.9rem; max-width: 30ch }
 .status { text-align: center; color: var(--muted); font-size: 0.95rem; margin: 4px 0 0; min-height: 1.5em }
 .status.warn { color: var(--alert) }
 .status.full { color: var(--ok) }
@@ -135,76 +77,83 @@ sub, sup { font-size: 0.68em; line-height: 0 }
 .counts { color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end }
 @media (max-width: 560px) { .result { grid-template-columns: minmax(0, 1fr) } .actions { justify-content: flex-start } }
+.feedback { padding: 12px 16px; border-left: 4px solid var(--alert); border-radius: 0; background: var(--alert-bg) }
 
-.btn { font: 700 16px var(--f-body); padding: 10px 16px; min-height: 44px; border-radius: 8px; border: 1.5px solid var(--line-strong);
-  background: var(--surface); color: var(--ink); cursor: pointer }
-.btn:hover { border-color: var(--ink) }
-.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink) }
-.btn.ready { box-shadow: 0 0 0 3px var(--ok) }
+/* Popup mit Periodensystem */
+dialog#pse-dlg { width: min(1160px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line-strong);
+  border-radius: 14px; background: var(--surface); color: var(--ink) }
+dialog#pse-dlg::backdrop { background: var(--scrim) }
+.dlg-in { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.dlg-head p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem }
+.pse-scroll { overflow-x: auto; margin: -2px; padding: 2px }
+.pse-wrap { min-width: 600px; container-type: inline-size; position: relative }
+.pse { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 3px }
+.gh { text-align: center; font: 600 clamp(10px, 1.3cqw, 13px) var(--f-display); color: var(--muted); padding-bottom: 1px }
+.el { position: relative; aspect-ratio: 1 / 1.06; min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--surface); color: var(--faint); cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: var(--f-body) }
+.el .s { font: 600 clamp(12px, 2.05cqw, 21px) var(--f-display); line-height: 1; margin-top: -10% }
+.el .z, .el .c { position: absolute; font-size: clamp(8px, 1.05cqw, 11px); line-height: 1.1; font-variant-numeric: tabular-nums }
+.el .z { top: 2px; left: 3px; opacity: .8 }
+.el .c { bottom: 3px; left: 0; right: 0; text-align: center; font-weight: 700 }
+.el.ng { background: var(--tray) }
+.el.k { background: var(--kat-fill); border-color: var(--kat-line); color: var(--kat-ink) }
+.el.a { background: var(--an-fill); border-color: var(--an-line); color: var(--an-ink) }
+.el.ka { background: linear-gradient(135deg, var(--kat-fill) 50%, var(--an-fill) 50%); border-color: var(--line-strong); color: var(--ink) }
+.el.k:hover, .el.a:hover, .el.ka:hover { box-shadow: inset 0 0 0 1px currentColor }
+.el.sel { box-shadow: inset 0 0 0 3px var(--ink) }
+.el.sel::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink) }
+.el.cur { outline: 2px dashed var(--ink); outline-offset: 1px }
+.info { grid-column: 3 / 13; grid-row: 2 / 5; background: var(--tray); padding: clamp(6px, 1.2cqw, 12px) clamp(8px, 1.5cqw, 16px);
+  font-size: clamp(11px, 1.55cqw, 15px); line-height: 1.4; overflow: hidden; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.info .head { font: 600 clamp(13px, 1.9cqw, 18px) var(--f-display) }
+.info .head small { font: 400 clamp(10px, 1.35cqw, 13px) var(--f-body); color: var(--muted); margin-left: 6px }
+.info p { margin: 0 }
+.info .warn { color: var(--alert); font-weight: 700 }
+.info .chips .chip { font-size: clamp(12px, 1.7cqw, 15px); min-height: 30px }
+.pick { position: absolute; z-index: 5; display: flex; gap: 6px; padding: 6px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .18) }
+.tile { position: relative; aspect-ratio: 1; padding: 0; border: 1.5px solid var(--kat-line); border-radius: 6px; background: var(--kat-fill); color: var(--kat-ink);
+  font-family: var(--f-display); font-weight: 600; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center }
+.tile.a { border-color: var(--an-line); background: var(--an-fill); color: var(--an-ink) }
+.tile sup { font-size: 0.55em; margin-left: 1px }
+.tile[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink) }
+.tile[aria-pressed="true"]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink) }
 
-.feedback { padding: 12px 16px; border-left: 4px solid var(--line-strong); border-radius: 0; background: var(--surface) }
-.feedback.alert { border-left-color: var(--alert); background: var(--alert-bg) }
-.hints { margin: 0; padding-left: 1.2em }
-.hints li + li { margin-top: 6px }
-
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.chip { font: 600 15px var(--f-display); min-height: 36px; padding: 4px 12px; border-radius: 8px; cursor: pointer; background: var(--surface) }
+.chip.k { border: 1.5px solid var(--kat-line); color: var(--kat-ink) }
+.chip.a { border: 1.5px solid var(--an-line); color: var(--an-ink) }
+.chip.more { border: 1.5px dashed var(--line-strong); color: var(--muted); font-family: var(--f-body); font-weight: 700; font-size: 14px }
+.chip.k[aria-pressed="true"] { background: var(--kat-fill); box-shadow: inset 0 0 0 1.5px var(--kat-line) }
+.chip.a[aria-pressed="true"] { background: var(--an-fill); box-shadow: inset 0 0 0 1.5px var(--an-line) }
+.pse-foot { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between }
+.foot-label { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; margin-right: 4px }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; color: var(--muted) }
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.legend i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line) }
+.legend i.k { background: var(--kat-fill); border-color: var(--kat-line) }
+.legend i.a { background: var(--an-fill); border-color: var(--an-line) }
 .ion-t { font-family: var(--f-display); font-weight: 600 }
-.lattice-wrap { text-align: center; padding: 8px 6px }
-#lattice { display: block; width: 100%; max-width: 460px; margin: 6px auto 10px }
-#lattice g { transform-box: fill-box; transform-origin: center; animation: pop .38s cubic-bezier(.3, 1.45, .5, 1) both }
-@keyframes pop { from { transform: scale(0); opacity: 0 } }
-@media (prefers-reduced-motion: reduce) { #lattice g { animation: none } }
-.lattice-text { max-width: 60ch; margin: 0 auto 6px; text-align: left }
-.lattice-cap { color: var(--muted); font-size: 0.85rem; margin: 0 0 12px }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
-    <div>
-      <h1>Ionenpuzzle</h1>
-      <div class="mode" id="mode-sub"></div>
-    </div>
-    <div class="seg" role="group" aria-label="Modus">
-      <button id="m-sandbox" aria-pressed="true">Sandbox</button>
-      <button id="m-practice" aria-pressed="false">Übung</button>
-    </div>
+    <h1>Ionenpuzzle</h1>
+    <button class="btn primary" id="open-pse" aria-haspopup="dialog"><span class="plus" aria-hidden="true">+</span>Bausteine</button>
   </header>
 
-  <section class="pse-card" id="sb-top" aria-label="Periodensystem">
-    <div class="pse-scroll"><div class="pse-wrap"><div class="pse" id="pse"></div><div class="pick" id="pick" role="dialog" aria-label="Ion wählen" hidden></div></div></div>
-    <div class="pse-foot">
-      <div class="chips"><span class="foot-label">Ionengruppen</span><span class="chips" id="groups"></span></div>
-      <div class="legend" aria-hidden="true">
-        <span><i class="k"></i>bildet Kationen</span>
-        <span><i class="a"></i>bildet Anionen</span>
-        <span><i></i>hier keine Ionen</span>
+  <section class="bench" aria-label="Baukasten">
+    <div class="stage">
+      <svg id="bench" viewBox="0 0 720 380" role="group" aria-label="Werkbank mit Kationen-Kasten links und Anionen-Kasten rechts"></svg>
+      <div class="cta" id="cta" hidden>
+        <button class="btn primary" id="cta-btn"><span class="plus" aria-hidden="true">+</span>Bausteine hinzufügen</button>
+        <p>Ionen aus dem Periodensystem wählen. Sie landen in den Kästen.</p>
       </div>
     </div>
-  </section>
-
-  <section class="pr-top" id="pr-top" hidden>
-    <nav class="dots" id="dots" aria-label="Aufgaben"></nav>
-    <div class="box">
-      <div class="task-label" id="task-label"></div>
-      <div class="task-name" id="task-name"></div>
-      <p class="task-ctx" id="task-ctx"></p>
-    </div>
-  </section>
-
-  <section class="bench" aria-label="Werkbank">
-    <div id="bench-view">
-      <svg id="bench" viewBox="0 0 720 380" role="group" aria-label="Werkbank mit Kationen-Kasten links und Anionen-Kasten rechts"></svg>
-      <p class="status" id="status" aria-live="polite"></p>
-      <p class="bench-tip">Ion im Kasten antippen legt es passend an · Ziehen platziert es frei · Zurück in den Kasten legen entfernt es</p>
-    </div>
-    <div id="lattice-view" class="lattice-wrap" hidden>
-      <h2 id="lattice-title"></h2>
-      <svg id="lattice" role="img" aria-label="Ausschnitt aus dem Ionengitter"></svg>
-      <p class="lattice-text" id="lattice-text"></p>
-      <p class="lattice-cap" id="lattice-cap"></p>
-      <button class="btn primary" id="next" hidden>Nächste Aufgabe</button>
-      <button class="btn primary" id="lat-back" hidden>Zurück zur Werkbank</button>
-    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <p class="bench-tip">Ion im Kasten antippen legt es passend an · Ziehen platziert es frei · Zurück in den Kasten legen entfernt es</p>
   </section>
 
   <section class="result">
@@ -214,23 +163,37 @@ sub, sup { font-size: 0.68em; line-height: 0 }
       <div class="salt-name" id="salt-name"></div>
       <div class="counts" id="counts"></div>
     </div>
-    <div class="actions" id="sb-actions">
-      <button class="btn" id="sb-empty">Kästen leeren</button>
-      <button class="btn" id="sb-clear">Aufräumen</button>
-      <button class="btn primary" id="sb-lattice">Gitter zeigen</button>
-    </div>
-    <div class="actions" id="pr-actions" hidden>
-      <button class="btn" id="hint">Hilfe <span id="hint-n">0/3</span></button>
-      <button class="btn" id="pr-clear">Aufräumen</button>
-      <button class="btn primary" id="check">Prüfen</button>
+    <div class="actions">
+      <button class="btn" id="empty">Kästen leeren</button>
+      <button class="btn" id="clear">Aufräumen</button>
     </div>
   </section>
-
-  <div class="feedback" id="hint-box" hidden><ol class="hints" id="hints"></ol></div>
   <div class="feedback" id="feedback" aria-live="polite" hidden></div>
 </div>
 
+<dialog id="pse-dlg" aria-labelledby="dlg-title">
+  <div class="dlg-in">
+    <div class="dlg-head">
+      <div>
+        <h2 id="dlg-title">Bausteine hinzufügen</h2>
+        <p>Antippen legt das Ion in den Kasten, nochmal antippen nimmt es heraus.</p>
+      </div>
+      <button class="btn primary" id="close-pse">Fertig</button>
+    </div>
+    <div class="pse-scroll"><div class="pse-wrap"><div class="pse" id="pse"></div><div class="pick" id="pick" role="group" aria-label="Ion wählen" hidden></div></div></div>
+    <div class="pse-foot">
+      <div class="chips"><span class="foot-label">Ionengruppen</span><span class="chips" id="groups"></span></div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="k"></i>bildet Kationen</span>
+        <span><i class="a"></i>bildet Anionen</span>
+        <span><i></i>hier keine Ionen</span>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <script>
+{
 /* ---------- Daten ---------- */
 const NAMES = { H:'Wasserstoff', He:'Helium', Li:'Lithium', Be:'Beryllium', B:'Bor', C:'Kohlenstoff', N:'Stickstoff', O:'Sauerstoff', F:'Fluor', Ne:'Neon',
   Na:'Natrium', Mg:'Magnesium', Al:'Aluminium', Si:'Silicium', P:'Phosphor', S:'Schwefel', Cl:'Chlor', Ar:'Argon',
@@ -316,34 +279,18 @@ const EL_IONS = { H: ['Hp', 'Hh'], Li: ['Li'], Na: ['Na'], K: ['K'], Rb: ['Rb'],
 const GROUP_MAIN = ['NH4', 'OH', 'NO3', 'CO3', 'HCO3', 'SO4', 'PO4', 'CH3COO'];
 const GROUP_MORE = ['NO2', 'SO3', 'HSO4', 'S2O3', 'HPO4', 'H2PO4', 'CN', 'SCN', 'ClO', 'ClO3', 'ClO4', 'MnO4', 'CrO4', 'Cr2O7', 'O2'];
 
-const TASKS = [
-  { name: 'Natriumchlorid', k: 'Na', a: 'Cl', parts: ['Natrium', 'chlorid'], ctx: 'Kochsalz' },
-  { name: 'Kaliumchlorid', k: 'K', a: 'Cl', parts: ['Kalium', 'chlorid'], ctx: 'Bestandteil von Kalidünger' },
-  { name: 'Kaliumiodid', k: 'K', a: 'I', parts: ['Kalium', 'iodid'], ctx: 'Steckt in der Iod-Kaliumiodid-Lösung für den Stärkenachweis' },
-  { name: 'Silberchlorid', k: 'Ag', a: 'Cl', parts: ['Silber', 'chlorid'], ctx: 'Weißer Niederschlag beim Chlorid-Nachweis' },
-  { name: 'Magnesiumoxid', k: 'Mg', a: 'O', parts: ['Magnesium', 'oxid'], ctx: 'Entsteht beim Verbrennen von Magnesium' },
-  { name: 'Calciumoxid', k: 'Ca', a: 'O', parts: ['Calcium', 'oxid'], ctx: 'Branntkalk' },
-  { name: 'Zinksulfid', k: 'Zn', a: 'S', parts: ['Zink', 'sulfid'], ctx: 'Entsteht bei der Reaktion von Zink mit Schwefel' },
-  { name: 'Calciumchlorid', k: 'Ca', a: 'Cl', parts: ['Calcium', 'chlorid'], ctx: 'Streusalz und Trockenmittel' },
-  { name: 'Magnesiumchlorid', k: 'Mg', a: 'Cl', parts: ['Magnesium', 'chlorid'], ctx: 'Bestandteil von Meersalz' },
-  { name: 'Aluminiumoxid', k: 'Al', a: 'O', parts: ['Aluminium', 'oxid'], ctx: 'Korund, entsteht auch bei der Thermitreaktion' }
-];
-
 const U = 40, WK = 100, WA = 96, R = 11, GAP = 2, VBW = 720, VBH0 = 380, MAXQ = 16, SNAP = 30, MAXP = 12;
-let VBH = VBH0;
 const BOXW = 168, WX0 = BOXW + 12, WX1 = VBW - BOXW - 12, MS = 0.6;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let VBH = VBH0;
 
-/* Zustand je Modus – nichts wird gespeichert */
-const SB = { name: 'sandbox', pieces: [], trayK: [], trayA: [], lat: null, cur: null, pick: null, moreGroups: false };
-const PR = { name: 'practice', pieces: [], trayK: ['Na', 'K', 'Ag', 'Mg', 'Ca', 'Zn', 'Al'], trayA: ['F', 'Cl', 'Br', 'I', 'O', 'S'],
-  task: 0, solved: [], hints: 0, done: false, lat: null };
-let M = SB, busy = false, uidc = 0, SLOTS = {};
+/* Zustand – nichts wird gespeichert */
+const M = { pieces: [], trayK: [], trayA: [], cur: null, pick: null, moreGroups: false };
+let busy = false, uidc = 0, SLOTS = {}, infoMsg = '';
 
 /* ---------- Hilfsfunktionen ---------- */
 const $ = id => document.getElementById(id);
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
-const lcm = (a, b) => a * b / gcd(a, b);
 const sign = ion => ion.t === 'k' ? '+' : '−';
 const chargeStr = ion => (ion.q > 1 ? ion.q : '') + sign(ion);
 const symHTML = sym => sym.replace(/(\d+)/g, '<sub>$1</sub>');
@@ -353,10 +300,10 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 const ionName = id => { const i = IONS[id]; return i.t === 'k' ? `${i.el}${i.roman ? `(${i.roman})` : ''}-Ion` : `${cap(i.stem)}-Ion`; };
 const saltName = (k, a) => { const c = IONS[k], s = IONS[a].stem; return c.roman ? `${c.el}(${c.roman})-${s}` : c.el + s; };
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const elektronen = q => q === 1 ? '1 Elektron' : `${q} Elektronen`;
 const isK = p => IONS[p.id].t === 'k';
 const pw = p => isK(p) ? WK : WA;
 const ph = p => IONS[p.id].q * U;
+const inTray = id => (IONS[id].t === 'k' ? M.trayK : M.trayA).includes(id);
 function formulaHTML(entries) {
   return entries.map(({ id, n }) => {
     const s = symHTML(IONS[id].sym);
@@ -392,7 +339,7 @@ const pieceInner = p => {
   return `<path d="${piecePath(p)}" ${colors(ion)} stroke-width="2"/>${ionText(ion, isK(p) ? WK / 2 - 6 : WA / 2 + 4, ion.q * U / 2, fs)}`;
 };
 
-/* ---------- Kästen auf der Werkbank ---------- */
+/* ---------- Kästen ---------- */
 const BOX = { k: { x: 8 }, a: { x: VBW - BOXW + 4 } };
 function computeSlots(trayK, trayA) {
   const S = {}; let ok = true;
@@ -415,8 +362,7 @@ function boxesSVG() {
     s += `<rect x="${x}" y="8" width="${w}" height="${VBH - 16}" style="fill:var(--tray);stroke:var(--line)"/>`
        + `<rect x="${x}" y="8" width="4" height="${VBH - 16}" style="fill:${line}"/>`
        + `<text x="${x + 16}" y="34" font-size="16" class="ion-t" style="fill:var(--ink)">${t === 'k' ? 'Kationen' : 'Anionen'}</text>`;
-    if (empty) s += `<text x="${x + w / 2 + 2}" y="${VBH / 2 - 8}" text-anchor="middle" font-size="12" style="fill:var(--muted)">Element im</text>`
-                  + `<text x="${x + w / 2 + 2}" y="${VBH / 2 + 8}" text-anchor="middle" font-size="12" style="fill:var(--muted)">PSE antippen</text>`;
+    if (empty) s += `<text x="${x + w / 2 + 2}" y="${VBH0 / 2}" text-anchor="middle" font-size="13" style="fill:var(--muted)">leer</text>`;
   }
   for (const id in SLOTS) {
     const p = { id }, s0 = SLOTS[id], d = piecePath(p);
@@ -442,68 +388,89 @@ function match(list) {
   }
   return { N, T, f };
 }
-function overlap(p, x, y, q) { return x < q.x + pw(q) - .5 && x + pw(p) > q.x + .5 && y < q.y + ph(q) - .5 && y + ph(p) > q.y + .5; }
-function isFree(p, x, y) { return M.pieces.every(q => q === p || !overlap(p, x, y, q)); }
+function overlap(p, x, y, q, m = 0) { return x < q.x + pw(q) + m - .5 && x + pw(p) > q.x - m + .5 && y < q.y + ph(q) + m - .5 && y + ph(p) > q.y - m + .5; }
+/* Fertige Einheiten: zusammenhängende Teile, in denen jede Lücke gefüllt ist. An sie rastet nichts mehr an. */
+function touching(a, b) {
+  if (isK(a) !== isK(b)) {
+    const k = isK(a) ? a : b, n = isK(a) ? b : a;
+    return Math.abs(k.x + WK + GAP - n.x) < 1 && Math.min(k.y + ph(k), n.y + ph(n)) - Math.max(k.y, n.y) > 1;
+  }
+  return Math.abs(a.x - b.x) < 1 && (Math.abs(a.y + ph(a) - b.y) < 1 || Math.abs(b.y + ph(b) - a.y) < 1);
+}
+function lockedSet(excl) {
+  const ps = M.pieces.filter(q => q !== excl), seen = new Set(), L = new Set();
+  for (const start of ps) {
+    if (seen.has(start)) continue;
+    const unit = [start]; seen.add(start);
+    for (let i = 0; i < unit.length; i++) for (const q of ps) if (!seen.has(q) && touching(unit[i], q)) { seen.add(q); unit.push(q); }
+    const m = match(unit);
+    if (m.N.length && m.N.length === m.f && m.T.length === m.f) unit.forEach(q => L.add(q));
+  }
+  return L;
+}
+function isFree(p, x, y, L) { return M.pieces.every(q => q === p || !overlap(p, x, y, q, L && L.has(q) ? 14 : 0)); }
 const minX = p => WX0 + (isK(p) ? 0 : R);
 function inBounds(p, x, y) { return x >= minX(p) - .5 && x + pw(p) <= WX1 + .5 && y >= 7.5 && y + ph(p) <= VBH - 7.5; }
 function clamp(p, x, y) { return { x: Math.min(Math.max(x, minX(p)), WX1 - pw(p)), y: Math.min(Math.max(y, 8), VBH - 8 - ph(p)) }; }
-const valid = (p, c) => inBounds(p, c.x, c.y) && isFree(p, c.x, c.y);
-
-function dockCands(p) {
+const valid = (p, c, L) => inBounds(p, c.x, c.y) && isFree(p, c.x, c.y, L);
+function dockCands(p, L) {
   const c = [], q1 = IONS[p.id].q;
   for (const q of M.pieces) {
-    if (q === p || isK(p) === isK(q)) continue;
+    if (q === p || isK(p) === isK(q) || L.has(q)) continue;
     for (let k = -(q1 - 1); k <= IONS[q.id].q - 1; k++)
       c.push(isK(p) ? { x: q.x - WK - GAP, y: q.y + U * k } : { x: q.x + WK + GAP, y: q.y + U * k });
   }
   return c;
 }
-function stackCands(p) {
+function stackCands(p, L) {
   const c = [];
   for (const q of M.pieces) {
-    if (q === p || isK(p) !== isK(q)) continue;
+    if (q === p || isK(p) !== isK(q) || L.has(q)) continue;
     c.push({ x: q.x, y: q.y + ph(q) }, { x: q.x, y: q.y - ph(p) });
   }
   return c;
 }
-function snapTarget(p, x, y) {
+function snapTarget(p, x, y, L = lockedSet(p)) {
   let best = null, bd = SNAP;
-  for (const c of [...dockCands(p), ...stackCands(p)]) {
+  for (const c of [...dockCands(p, L), ...stackCands(p, L)]) {
     const d = Math.hypot(c.x - x, c.y - y);
-    if (d < bd && valid(p, c)) { best = c; bd = d; }
+    if (d < bd && valid(p, c, L)) { best = c; bd = d; }
   }
   return best;
 }
-function findFree(p, x, y) {
-  for (let r = 1; r < 16; r++) for (const [dx, dy] of [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+function findFree(p, x, y, L) {
+  for (let r = 1; r < 30; r++) for (const [dx, dy] of [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
     const c = clamp(p, x + dx * r * 20, y + dy * r * 20);
-    if (isFree(p, c.x, c.y)) return c;
+    if (isFree(p, c.x, c.y, L)) return c;
   }
   return null;
 }
 function setPos(p, c) { p.x = c.x; p.y = c.y; return true; }
 function place(p, x, y) {
-  const s = snapTarget(p, x, y);
+  const L = lockedSet(p), s = snapTarget(p, x, y, L);
   if (s) return setPos(p, s);
   const c = clamp(p, x, y);
-  if (isFree(p, c.x, c.y)) return setPos(p, c);
-  const f = findFree(p, c.x, c.y);
+  if (isFree(p, c.x, c.y, L)) return setPos(p, c);
+  const f = findFree(p, c.x, c.y, L);
   return f ? setPos(p, f) : false;
 }
 function autoPlace(p) {
-  const before = match(M.pieces).f;
+  const before = match(M.pieces).f, L = lockedSet(p);
   let best = null, bs = 0;
-  for (const c of dockCands(p)) {
-    if (!valid(p, c)) continue;
+  for (const c of dockCands(p, L)) {
+    if (!valid(p, c, L)) continue;
     p.x = c.x; p.y = c.y;
     const s = match([...M.pieces, p]).f - before;
     if (s > bs || (s === bs && s > 0 && c.y < best.y)) { bs = s; best = c; }
   }
   if (best) return setPos(p, best);
-  const same = M.pieces.filter(q => isK(q) === isK(p)).sort((a, b) => (b.y + ph(b)) - (a.y + ph(a)));
-  for (const q of same) { const c = { x: q.x, y: q.y + ph(q) }; if (valid(p, c)) return setPos(p, c); }
-  const def = isK(p) ? { x: WX0 + 40, y: 40 } : { x: M.pieces.some(isK) ? WX0 + 40 + WK + GAP : WX1 - WA - 40, y: 40 };
-  return place(p, def.x, def.y);
+  const same = M.pieces.filter(q => isK(q) === isK(p) && !L.has(q)).sort((a, b) => (b.y + ph(b)) - (a.y + ph(a)));
+  for (const q of same) { const c = { x: q.x, y: q.y + ph(q) }; if (valid(p, c, L)) return setPos(p, c); }
+  /* neue Einheit: unter allem Bisherigen beginnen, damit ein Partner daneben passt */
+  const bottom = Math.max(0, ...M.pieces.map(q => q.y + ph(q)));
+  const c = { x: isK(p) ? WX0 + 40 : WX0 + 40 + WK + GAP, y: M.pieces.length ? bottom + 24 : 40 };
+  VBH = Math.max(VBH, c.y + ph(p) + 8);
+  return valid(p, c, L) ? setPos(p, c) : place(p, c.x, c.y);
 }
 function analyse() {
   const m = match(M.pieces);
@@ -512,6 +479,11 @@ function analyse() {
   return { ...m, open, loose, ks, as, complete: m.N.length > 0 && !open && !loose };
 }
 const countOf = id => M.pieces.filter(p => p.id === id).length;
+const sideSum = (t, extra) => M.pieces.reduce((n, p) => n + (IONS[p.id].t === t ? IONS[p.id].q : 0), 0) + (extra && IONS[extra].t === t ? IONS[extra].q : 0);
+function fitBench(extra) {
+  const bottom = Math.max(0, ...M.pieces.map(p => p.y + ph(p)));
+  VBH = Math.max(VBH0, Math.max(sideSum('k', extra), sideSum('a', extra)) * U + 64, bottom + 8);
+}
 
 /* ---------- Periodensystem ---------- */
 function elClass(e) {
@@ -519,30 +491,32 @@ function elClass(e) {
   if (!ions) return e.g === 18 ? 'ng' : '';
   return new Set(ions.map(id => IONS[id].t)).size > 1 ? 'ka' : IONS[ions[0]].t;
 }
-const inTray = id => (IONS[id].t === 'k' ? SB.trayK : SB.trayA).includes(id);
+function cellCharge(ions) {
+  if (!ions.length) return '';
+  if (new Set(ions.map(id => IONS[id].t)).size > 1) return ions.map(id => chargeStr(IONS[id])).join('/');
+  return ions.length > 1 ? ions.map(id => IONS[id].ox || IONS[id].q).join('/') + sign(IONS[ions[0]]) : chargeStr(IONS[ions[0]]);
+}
 function renderPSE() {
   let h = '';
   for (let g = 1; g <= 18; g++) h += `<div class="gh" style="grid-column:${g};grid-row:1">${MAIN[g] || ''}</div>`;
   for (const e of ELS) {
-    const ions = EL_IONS[e.sym] || [], cls = elClass(e), sel = ions.some(inTray);
-    const mixed = new Set(ions.map(id => IONS[id].t)).size > 1;
-    const charge = mixed ? ions.map(id => chargeStr(IONS[id])).join('/') : ions.length > 1 ? ions.map(id => IONS[id].ox || IONS[id].q).join('/') + sign(IONS[ions[0]]) : ions.length ? chargeStr(IONS[ions[0]]) : '';
+    const ions = EL_IONS[e.sym] || [], sel = ions.some(inTray), charge = cellCharge(ions);
     const label = `${e.sym}, ${NAMES[e.sym]}` + (ions.length ? `, bildet ${ions.map(ionPlain).join(' oder ')}` : '');
-    h += `<button class="el ${cls}${sel ? ' sel' : ''}${SB.cur === e.sym ? ' cur' : ''}" data-el="${e.sym}" style="grid-column:${e.g};grid-row:${e.p + 1}"`
+    h += `<button class="el ${elClass(e)}${sel ? ' sel' : ''}${M.cur === e.sym ? ' cur' : ''}" data-el="${e.sym}" style="grid-column:${e.g};grid-row:${e.p + 1}"`
        + `${ions.length === 1 ? ` aria-pressed="${sel}"` : ''} aria-label="${label}" title="${NAMES[e.sym]}">`
        + `<span class="z">${e.z}</span><span class="s">${e.sym}</span>${charge ? `<span class="c">${charge}</span>` : ''}</button>`;
   }
   h += `<div class="info" id="info" aria-live="polite"></div>`;
   $('pse').innerHTML = h;
   renderPick();
-  const shown = [...GROUP_MAIN, ...GROUP_MORE.filter(id => SB.moreGroups || inTray(id))];
+  const shown = [...GROUP_MAIN, ...GROUP_MORE.filter(id => M.moreGroups || inTray(id))];
   $('groups').innerHTML = shown.map(id =>
     `<button class="chip ${IONS[id].t}" data-ion="${id}" aria-pressed="${inTray(id)}" aria-label="${ionPlain(id)}, ${ionName(id)}">${ionHTML(id)}</button>`).join('')
-    + `<button class="chip more" id="more-groups" aria-expanded="${SB.moreGroups}">${SB.moreGroups ? 'Weniger' : `${GROUP_MORE.length} weitere`}</button>`;
+    + `<button class="chip more" id="more-groups" aria-expanded="${M.moreGroups}">${M.moreGroups ? 'Weniger' : `${GROUP_MORE.length} weitere`}</button>`;
   renderInfo();
 }
 function renderPick() {
-  const pk = $('pick'), sym = SB.pick;
+  const pk = $('pick'), sym = M.pick;
   if (!sym) { pk.hidden = true; return; }
   const cell = $('pse').querySelector(`.el[data-el="${sym}"]`), w = Math.max(56, cell.offsetWidth * 1.3);
   pk.innerHTML = EL_IONS[sym].map(id => `<button class="tile ${IONS[id].t}" data-ion="${id}" aria-pressed="${inTray(id)}" aria-label="${ionPlain(id)}, ${ionName(id)}" style="width:${w}px;font-size:${w * 0.34}px">${ionHTML(id)}</button>`).join('');
@@ -554,21 +528,18 @@ function renderPick() {
   pk.style.top = top + 'px';
 }
 function closePick(focus) {
-  if (!SB.pick) return;
-  const sym = SB.pick; SB.pick = null; $('pick').hidden = true;
+  if (!M.pick) return;
+  const sym = M.pick; M.pick = null; $('pick').hidden = true;
   if (focus) $('pse').querySelector(`.el[data-el="${sym}"]`)?.focus();
 }
 const chipHTML = id => `<button class="chip ${IONS[id].t}" data-ion="${id}" aria-pressed="${inTray(id)}">${ionHTML(id)} · ${ionName(id)}</button>`;
-let infoMsg = '';
 function renderInfo() {
   const box = $('info'); if (!box) return;
-  const c = SB.cur;
+  const c = M.cur;
   let h;
-  if (!c) {
-    h = `<div class="head">Ionen aus dem Periodensystem</div><p>Element antippen: Das Ion kommt in den Kasten. Nochmal antippen nimmt es heraus.</p>`;
-  } else if (IONS[c] && IONS[c].poly) {
-    h = `<div class="head">${ionName(c)}<small>Ionengruppe</small></div><div class="chips">${chipHTML(c)}</div>`;
-  } else {
+  if (!c) h = `<div class="head">Periodensystem</div><p>Rot: bildet Kationen. Blau: bildet Anionen.</p>`;
+  else if (IONS[c] && IONS[c].poly) h = `<div class="head">${ionName(c)}<small>Ionengruppe</small></div><div class="chips">${chipHTML(c)}</div>`;
+  else {
     const ions = EL_IONS[c], e = ELS.find(x => x.sym === c);
     h = `<div class="head">${NAMES[c]}<small>${MAIN[e.g] ? `Hauptgruppe ${MAIN[e.g]}` : 'Nebengruppe'}</small></div>`;
     if (ions && ions.length === 1) h += `<div class="chips">${chipHTML(ions[0])}</div>`;
@@ -577,41 +548,30 @@ function renderInfo() {
   box.innerHTML = h;
 }
 function toggleIon(id) {
-  const tray = IONS[id].t === 'k' ? SB.trayK : SB.trayA, i = tray.indexOf(id);
+  const tray = IONS[id].t === 'k' ? M.trayK : M.trayA, i = tray.indexOf(id);
   infoMsg = '';
   if (i >= 0) {
     tray.splice(i, 1);
-    SB.pieces = SB.pieces.filter(p => p.id !== id);
+    M.pieces = M.pieces.filter(p => p.id !== id);
   } else {
     const next = [...tray, id];
-    if (!computeSlots(IONS[id].t === 'k' ? next : SB.trayK, IONS[id].t === 'a' ? next : SB.trayA).ok) {
+    if (!computeSlots(IONS[id].t === 'k' ? next : M.trayK, IONS[id].t === 'a' ? next : M.trayA).ok)
       infoMsg = `Der ${IONS[id].t === 'k' ? 'Kationen' : 'Anionen'}-Kasten ist voll. Nimm zuerst ein Ion heraus.`;
-    } else tray.push(id);
+    else tray.push(id);
   }
-  if (SB.lat) { SB.lat = null; showView(); }
   renderPSE(); refresh();
 }
 
-/* ---------- Darstellung ---------- */
+/* ---------- Werkbank darstellen ---------- */
 const svg = $('bench');
-function renderDots() {
-  $('dots').innerHTML = TASKS.map((t, i) =>
-    `<button class="dot${PR.solved.includes(i) ? ' done' : ''}${i === PR.task ? ' cur' : ''}" data-i="${i}" aria-label="Aufgabe ${i + 1}: ${t.name}${PR.solved.includes(i) ? ', gelöst' : ''}">${i + 1}</button>`).join('');
-}
-function renderTask() {
-  const t = TASKS[PR.task];
-  $('task-label').textContent = `Aufgabe ${PR.task + 1} von ${TASKS.length} · Baue das Salz aus Ionen`;
-  $('task-name').textContent = t.name;
-  $('task-ctx').textContent = t.ctx;
-}
 function renderBench() {
   fitBench();
   svg.setAttribute('viewBox', `0 0 ${VBW} ${VBH}`);
   SLOTS = computeSlots(M.trayK, M.trayA).S;
-  const A = analyse();
+  const A = analyse(), noTrays = !M.trayK.length && !M.trayA.length;
   let s = `<defs><pattern id="pegs" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.3" style="fill:var(--line)"/></pattern></defs>`
         + `<rect x="${WX0 - 4}" y="8" width="${WX1 - WX0 + 8}" height="${VBH - 16}" fill="url(#pegs)"/>` + boxesSVG();
-  if (!M.pieces.length) {
+  if (!M.pieces.length && !noTrays) {
     s += `<text x="${(WX0 + WX1) / 2}" y="${VBH / 2 - 10}" text-anchor="middle" font-size="16" style="fill:var(--muted)">Werkbank</text>`
        + `<text x="${(WX0 + WX1) / 2}" y="${VBH / 2 + 14}" text-anchor="middle" font-size="13" style="fill:var(--muted)">Ionen aus den Kästen hierher ziehen</text>`;
   }
@@ -623,21 +583,15 @@ function renderBench() {
   for (const t of A.T) if (!t.ok) s += `<circle cx="${t.x}" cy="${t.y}" r="${R + 5}" fill="none" style="stroke:var(--alert)" stroke-width="2" stroke-dasharray="4 3"/>`;
   s += `</g>`;
   svg.innerHTML = s;
-  svg.classList.toggle('solved', M === PR && PR.done);
+  $('cta').hidden = !noTrays;
 
   const st = $('status');
   st.className = 'status';
-  if (M === PR && PR.done) { st.textContent = 'Richtig!'; st.classList.add('full'); }
-  else if (!M.pieces.length) st.textContent = '';
+  if (!M.pieces.length) st.textContent = '';
   else if (A.open || A.loose) {
     st.textContent = [A.open ? `${plural(A.open, 'Lücke', 'Lücken')} offen` : '', A.loose ? `${plural(A.loose, 'Stempel steckt', 'Stempel stecken')} nirgends` : ''].filter(Boolean).join(' · ');
     st.classList.add('warn');
-  } else if (A.N.length) {
-    st.textContent = M === PR ? 'Alle Lücken gefüllt. Prüfe deine Lösung.' : 'Ladungen ausgeglichen';
-    st.classList.add('full');
-  }
-  $('check').classList.toggle('ready', M === PR && A.complete);
-  $('sb-lattice').classList.toggle('ready', M === SB && A.complete && A.ks.length === 1 && A.as.length === 1);
+  } else if (A.N.length) { st.textContent = 'Ladungen ausgeglichen'; st.classList.add('full'); }
 }
 function renderResult() {
   const A = analyse(), f = $('formula'), lbl = $('formula-label');
@@ -647,7 +601,6 @@ function renderResult() {
   f.classList.remove('pending');
   lbl.textContent = 'Verhältnisformel';
   if (!M.pieces.length) { f.textContent = '–'; $('counts').textContent = 'Noch keine Ionen auf der Werkbank'; return; }
-  if (M === PR) { f.innerHTML = formulaHTML(entries); $('counts').innerHTML = counts; return; }
   if (A.complete && A.ks.length === 1 && A.as.length === 1) {
     const nk = countOf(A.ks[0]), na = countOf(A.as[0]), g = gcd(nk, na);
     f.innerHTML = formulaHTML([{ id: A.ks[0], n: nk / g }, { id: A.as[0], n: na / g }]);
@@ -663,68 +616,13 @@ function renderResult() {
     $('counts').innerHTML = counts;
   }
 }
-function renderHints() {
-  const t = TASKS[PR.task], k = IONS[t.k], a = IONS[t.a], L = lcm(k.q, a.q);
-  const all = [
-    `Zerlege den Namen: <b>${t.parts[0]}</b> | <b>${t.parts[1]}</b>. Du brauchst das ${ionName(t.k)} und das ${ionName(t.a)}.`,
-    `Ein ${ionHTML(t.k)} hat ${plural(k.q, 'Lücke', 'Lücken')}, ein ${ionHTML(t.a)} hat ${plural(a.q, 'Stempel', 'Stempel')}.`,
-    `Am Ende müssen gleich viele Lücken wie Stempel da sein. Hier klappt das bei ${L} Lücken und ${L} Stempeln.` +
-      (L > k.q ? ` Dafür brauchst du mehr als ein ${ionHTML(t.k)}. Lege die Kationen dazu direkt untereinander.` : '')
-  ];
-  $('hint-n').textContent = `${PR.hints}/3`;
-  $('hint-box').hidden = M !== PR || PR.hints === 0 || PR.done;
-  $('hints').innerHTML = all.slice(0, PR.hints).map(h => `<li>${h}</li>`).join('');
-}
-function feedback(html, kind) {
-  const f = $('feedback');
-  if (!html) { f.hidden = true; return; }
-  f.className = 'feedback ' + (kind || '');
-  f.innerHTML = html; f.hidden = false;
-}
+function feedback(html) { const f = $('feedback'); f.hidden = !html; f.innerHTML = html || ''; }
 function refresh() { feedback(''); renderBench(); renderResult(); }
-function renderAll() {
-  if (M === PR) { renderDots(); renderTask(); }
-  renderHints(); renderBench(); renderResult();
-}
-
-/* ---------- Gitteransicht ---------- */
-function drawLattice(k, a, nk, na) {
-  const len = nk + na, seq = Array(len).fill('a');
-  for (let i = 0; i < nk; i++) seq[Math.floor((i + 0.5) * len / nk)] = 'k';
-  const cols = len * Math.ceil(8 / len), rows = 6;
-  const rk = IONS[k].r, ra = IONS[a].r;
-  const p = Math.max(rk + ra, 1.7 * Math.max(rk, ra)) * 1.04;
-  const W = cols * p, H = rows * p, cx0 = (cols - 1) / 2, cy0 = (rows - 1) / 2;
-  let s = '';
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const id = seq[(c + r) % len] === 'k' ? k : a, ion = IONS[id];
-    const x = p / 2 + c * p, y = p / 2 + r * p;
-    const L = ion.sym.length, fs = Math.max(ion.r * (L <= 2 ? 0.5 : L <= 4 ? 0.38 : 0.3), 30);
-    s += `<g style="animation-delay:${Math.round(Math.hypot(c - cx0, (r - cy0) * 1.3) * 70)}ms"><circle cx="${x}" cy="${y}" r="${ion.r}" ${colors(ion)} stroke-width="6"/>${ionText(ion, x, y, fs)}</g>`;
-  }
-  const l = $('lattice');
-  l.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  l.innerHTML = s;
-}
-function showView() {
-  const L = M.lat;
-  $('bench-view').hidden = !!L; $('lattice-view').hidden = !L;
-  $('next').hidden = M !== PR; $('lat-back').hidden = M !== SB;
-  if (!L) return;
-  const { k, a, nk, na } = L, f = formulaHTML([{ id: k, n: nk }, { id: a, n: na }]);
-  drawLattice(k, a, nk, na);
-  $('lattice-title').textContent = M === PR ? 'Puzzle vollständig' : saltName(k, a);
-  $('lattice-text').innerHTML = `Im Salz liegen ${ionHTML(k)} und ${ionHTML(a)} im Verhältnis ${nk} : ${na} vor. Sie bilden ein Ionengitter, kein einzelnes Molekül. Die Formel ${f} beschreibt nur dieses Zahlenverhältnis.`;
-  $('lattice-cap').innerHTML = `Größen nach Ionenradien: ${ionHTML(k)} ${IONS[k].r} pm, ${ionHTML(a)} ${IONS[a].r} pm`
-    + (IONS[k].poly || IONS[a].poly ? ' (Ionengruppen als Kugel genähert)' : '');
-  $('next').textContent = PR.solved.length === TASKS.length ? 'Alle Aufgaben gelöst · Nochmal von vorn' : 'Nächste Aufgabe';
-}
 
 /* ---------- Zurücksortieren ---------- */
 function sortBack(after) {
   busy = true;
-  M.lat = null; showView();
-  if (!M.pieces.length || reduced) { M.pieces = []; busy = false; svg.classList.remove('solved'); return after(); }
+  if (!M.pieces.length || reduced) { M.pieces = []; busy = false; return after(); }
   renderBench(); svg.classList.add('dragging');
   const list = M.pieces;
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -736,127 +634,60 @@ function sortBack(after) {
       g.style.opacity = 0;
     });
   }));
-  setTimeout(() => { M.pieces = []; busy = false; svg.classList.remove('dragging', 'solved'); after(); }, 650 + list.length * 45);
+  setTimeout(() => { M.pieces = []; busy = false; svg.classList.remove('dragging'); after(); }, 650 + list.length * 45);
 }
 
 /* ---------- Aktionen ---------- */
-const locked = () => busy || !!M.lat || (M === PR && PR.done);
-const sideSum = (t, extra) => M.pieces.reduce((n, p) => n + (IONS[p.id].t === t ? IONS[p.id].q : 0), 0) + (extra && IONS[extra].t === t ? IONS[extra].q : 0);
-function fitBench(extra) {
-  const bottom = Math.max(0, ...M.pieces.map(p => p.y + ph(p)));
-  VBH = Math.max(VBH0, Math.max(sideSum('k', extra), sideSum('a', extra)) * U + 64, bottom + 8);
-}
 function newPiece(id) {
-  if (locked()) return null;
-  if (M.pieces.length >= MAXP || sideSum(IONS[id].t, id) > MAXQ) { feedback('Mehr passt nicht auf die Werkbank. Leg zuerst ein Ion zurück.', 'alert'); return null; }
+  if (busy) return null;
+  if (M.pieces.length >= MAXP || sideSum(IONS[id].t, id) > MAXQ) { feedback('Mehr passt nicht auf die Werkbank. Leg zuerst ein Ion zurück.'); return null; }
   fitBench(id);
   return { uid: ++uidc, id, x: 0, y: 0 };
 }
 function addAuto(id) {
   const p = newPiece(id); if (!p) return;
   if (autoPlace(p)) { M.pieces.push(p); refresh(); }
-  else feedback('Kein freier Platz mehr. Schiebe die Teile etwas zusammen.', 'alert');
+  else feedback('Kein freier Platz mehr. Schiebe die Teile etwas zusammen.');
 }
 function removePiece(p) { M.pieces = M.pieces.filter(q => q !== p); refresh(); }
 
-function check() {
-  if (locked()) return;
-  const t = TASKS[PR.task];
-  if (!PR.pieces.length) return feedback('Leg zuerst Puzzleteile auf die Werkbank.', 'alert');
-  const A = analyse(), ids = [...A.ks, ...A.as];
-  const wrong = ids.filter(id => id !== t.k && id !== t.a);
-  if (wrong.length) return feedback(`${wrong.map(ionHTML).join(' und ')} ${wrong.length > 1 ? 'gehören' : 'gehört'} nicht zu ${t.name}. Leg das Teil zurück in den Kasten.`, 'alert');
-  if (!ids.includes(t.k)) return feedback(`Es fehlt noch das Kation. Welches Metall steckt im Namen <b>${t.name}</b>?`, 'alert');
-  if (!ids.includes(t.a)) return feedback(`Es fehlt noch das Anion. Welches Ion steckt in der Endung <b>-${t.parts[1]}</b>?`, 'alert');
-  if (A.N.length < A.T.length && A.open === 0) return feedback(`${plural(A.loose, 'Stempel findet', 'Stempel finden')} keine Lücke. Brauchst du mehr Kationen?`, 'alert');
-  if (A.N.length > A.T.length && A.loose === 0) return feedback(`Es sind noch ${plural(A.open, 'Lücke', 'Lücken')} offen. Welche Teile passen hinein?`, 'alert');
-  if (A.open || A.loose) return feedback(A.N.length === A.T.length
-    ? 'Es gibt gleich viele Lücken wie Stempel, aber noch nicht alle Teile greifen ineinander. Schieb die Teile zusammen, bis jeder Stempel in einer Lücke steckt.'
-    : `Es sind noch ${plural(A.open, 'Lücke', 'Lücken')} offen und ${plural(A.loose, 'Stempel steckt', 'Stempel stecken')} nirgends. Stimmt die Anzahl der Teile?`, 'alert');
-  const nk = countOf(t.k), na = countOf(t.a);
-  if (gcd(nk, na) > 1) return feedback('Die Ladungen gleichen sich aus. Die Verhältnisformel gibt aber das kleinste ganzzahlige Verhältnis an. Geht es auch mit weniger Teilen?', 'alert');
-  PR.done = true;
-  if (!PR.solved.includes(PR.task)) PR.solved.push(PR.task);
-  feedback(''); renderHints(); renderBench(); renderDots();
-  $('pr-actions').hidden = true;
-  setTimeout(() => {
-    PR.lat = { k: t.k, a: t.a, nk, na };
-    if (M === PR) { showView(); $('next').focus({ preventScroll: true }); }
-  }, reduced ? 0 : 800);
-}
-function goTo(i) {
-  if (busy) return;
-  sortBack(() => {
-    PR.task = i; PR.hints = 0; PR.done = false;
-    $('pr-actions').hidden = M !== PR; feedback(''); renderAll();
-  });
-}
-function showLatticeSB() {
-  if (busy) return;
-  const A = analyse(), st = $('status');
-  if (!M.pieces.length) { st.className = 'status warn'; st.textContent = 'Leg zuerst Ionen auf die Werkbank.'; return; }
-  if (!A.complete) { st.className = 'status warn'; st.textContent = 'Erst wenn jeder Stempel in einer Lücke steckt, entsteht ein Salz.'; return; }
-  if (A.ks.length !== 1 || A.as.length !== 1) { st.className = 'status warn'; st.textContent = 'Das Gitter gibt es nur für eine Kationen- und eine Anionensorte.'; return; }
-  const nk = countOf(A.ks[0]), na = countOf(A.as[0]), g = gcd(nk, na);
-  SB.lat = { k: A.ks[0], a: A.as[0], nk: nk / g, na: na / g };
-  showView();
-  $('lat-back').focus({ preventScroll: true });
-}
-
-/* ---------- Modus ---------- */
-function setMode(name) {
-  if (busy) return;
-  M = name === 'practice' ? PR : SB;
-  closePick(false);
-  const sb = M === SB;
-  $('m-sandbox').setAttribute('aria-pressed', sb); $('m-practice').setAttribute('aria-pressed', !sb);
-  $('sb-top').hidden = !sb; $('pr-top').hidden = sb;
-  $('sb-actions').hidden = !sb; $('pr-actions').hidden = sb || PR.done;
-  $('mode-sub').textContent = sb ? 'Sandbox · Ionen aus dem Periodensystem kombinieren' : 'Übung · Name → Verhältnisformel';
-  feedback(''); showView(); renderAll();
-}
-
-/* ---------- Ereignisse ---------- */
-$('m-sandbox').addEventListener('click', () => setMode('sandbox'));
-$('m-practice').addEventListener('click', () => setMode('practice'));
+/* Popup */
+const dlg = $('pse-dlg');
+function openPSE() { renderPSE(); if (!dlg.open) dlg.showModal(); }
+function closePSE() { closePick(false); dlg.close(); }
+$('open-pse').addEventListener('click', openPSE);
+$('cta-btn').addEventListener('click', openPSE);
+$('close-pse').addEventListener('click', closePSE);
+dlg.addEventListener('cancel', e => { if (M.pick) { e.preventDefault(); closePick(true); } });
+dlg.addEventListener('close', () => { M.pick = null; $('pick').hidden = true; });
+dlg.addEventListener('click', e => {
+  if (e.target !== dlg) return;
+  const r = dlg.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closePSE();
+});
 $('pse').addEventListener('click', e => {
   const chip = e.target.closest('.chip');
   if (chip) return toggleIon(chip.dataset.ion);
   const b = e.target.closest('.el'); if (!b) return;
   const sym = b.dataset.el, ions = EL_IONS[sym];
-  SB.cur = sym; infoMsg = '';
-  if (ions && ions.length > 1) { SB.pick = SB.pick === sym ? null : sym; renderPSE(); $('pick').querySelector('.tile')?.focus({ preventScroll: true }); return; }
-  SB.pick = null;
+  M.cur = sym; infoMsg = '';
+  if (ions && ions.length > 1) { M.pick = M.pick === sym ? null : sym; renderPSE(); $('pick').querySelector('.tile')?.focus({ preventScroll: true }); return; }
+  M.pick = null;
   if (ions) toggleIon(ions[0]); else renderPSE();
 });
 $('pick').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) toggleIon(t.dataset.ion); });
-document.addEventListener('pointerdown', e => {
-  if (SB.pick && !e.target.closest('#pick') && !e.target.closest('.el')) { closePick(false); }
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && SB.pick) closePick(true); });
-window.addEventListener('resize', () => { if (SB.pick) renderPick(); });
+dlg.addEventListener('pointerdown', e => { if (M.pick && !e.target.closest('#pick') && !e.target.closest('.el')) closePick(false); });
+window.addEventListener('resize', () => { if (M.pick) renderPick(); });
 $('groups').addEventListener('click', e => {
-  if (e.target.closest('#more-groups')) { SB.moreGroups = !SB.moreGroups; renderPSE(); $('more-groups').focus(); return; }
+  if (e.target.closest('#more-groups')) { M.moreGroups = !M.moreGroups; renderPSE(); $('more-groups').focus(); return; }
   const chip = e.target.closest('.chip'); if (!chip) return;
-  SB.cur = chip.dataset.ion; toggleIon(chip.dataset.ion);
+  M.cur = chip.dataset.ion; M.pick = null; toggleIon(chip.dataset.ion);
 });
-$('sb-lattice').addEventListener('click', showLatticeSB);
-$('lat-back').addEventListener('click', () => { SB.lat = null; showView(); refresh(); });
-$('sb-clear').addEventListener('click', () => { if (!busy) sortBack(refresh); });
-$('sb-empty').addEventListener('click', () => {
+$('clear').addEventListener('click', () => { if (!busy) sortBack(refresh); });
+$('empty').addEventListener('click', () => {
   if (busy) return;
-  sortBack(() => { SB.trayK = []; SB.trayA = []; SB.cur = null; SB.pick = null; infoMsg = ''; renderPSE(); refresh(); });
+  sortBack(() => { M.trayK = []; M.trayA = []; M.cur = null; M.pick = null; infoMsg = ''; refresh(); });
 });
-$('next').addEventListener('click', () => {
-  if (PR.solved.length === TASKS.length) { PR.solved = []; return goTo(0); }
-  let n = (PR.task + 1) % TASKS.length;
-  for (let j = 0; j < TASKS.length && PR.solved.includes(n); j++) n = (n + 1) % TASKS.length;
-  goTo(n);
-});
-$('check').addEventListener('click', check);
-$('pr-clear').addEventListener('click', () => { if (!locked()) sortBack(refresh); });
-$('hint').addEventListener('click', () => { if (PR.hints < 3) { PR.hints++; renderHints(); } });
-$('dots').addEventListener('click', e => { const b = e.target.closest('.dot'); if (b) goTo(+b.dataset.i); });
 
 /* Ziehen und Ablegen */
 function svgPt(e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
@@ -871,7 +702,7 @@ function drawPreview(p, c) {
 }
 let drag = null;
 svg.addEventListener('pointerdown', e => {
-  if (e.button > 0 || locked()) return;
+  if (e.button > 0 || busy) return;
   const slot = e.target.closest('.slot'), g = e.target.closest('.piece');
   if (!slot && !g) return;
   const pt = svgPt(e);
@@ -919,7 +750,7 @@ function endDrag(e, cancel) {
 svg.addEventListener('pointerup', e => endDrag(e, false));
 svg.addEventListener('pointercancel', e => endDrag(e, true));
 svg.addEventListener('keydown', e => {
-  if (locked()) return;
+  if (busy) return;
   const slot = e.target.closest('.slot');
   if (slot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const id = slot.dataset.ion; addAuto(id); svg.querySelector(`.slot[data-ion="${id}"]`)?.focus(); return; }
   const g = e.target.closest('.piece'); if (!g) return;
@@ -937,7 +768,8 @@ svg.addEventListener('keydown', e => {
 });
 
 renderPSE();
-setMode(location.hash === '#uebung' ? 'practice' : 'sandbox');
+refresh();
+}
 </script>
 </body>
 </html>

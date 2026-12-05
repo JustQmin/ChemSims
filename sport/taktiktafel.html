@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taktiktafel</title>
+<meta name="description" content="Spielformen und Spielzüge für Teamsportarten Schritt für Schritt animiert – mit Hallenlinien, Spielfeldern, Zählern und Großbild für den Hallenbildschirm. Eigene Spiele anlegen, speichern und offline mitnehmen.">
+<meta name="material:typ" content="Vorführung">
+<meta name="material:klasse" content="5-13">
+<meta name="material:geraet" content="Großbildschirm, Beamer, PC">
+<meta name="material:stichworte" content="Taktikboard, Spielformen, kleine Spiele, Parteiball, Handball, Basketball, Fußball, Volleyball, Spielzug, Sporthalle, Hallenbildschirm">
+<meta name="material:reihenfolge" content="1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style id="css">
+/* VOICE: ruhig, klar, ein Vorführwerkzeug für den Hallenbildschirm
+   IDEA: die Magnet-Taktiktafel auf dem Hallenboden
+   PICTURE: das Spielfeld selbst, groß; darunter genau eine Erklärzeile
+   COLOUR and TYPE: Hallenfarbe als Kopfband, Weiß, Signalgelb/Orange; Barlow Condensed + Barlow
+   LAYOUT: Startseite mit Karten → Spiel: Feld links, ein Seitenpanel rechts; Bearbeiten = 4 Reiter */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#14161a,#eceef1);--mut:light-dark(#596069,#a3a9b3);--line:light-dark(#dfe2e6,#2c3038);--panel:light-dark(#f2f3f5,#181b20);--acc:#ffd21f;--head:#23463d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.top{background:var(--head);color:#fff;padding:12px max(3vw,16px);transition:background .4s}
+.top .in{max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.brand{flex:1;display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+.brand h1{font-size:clamp(26px,3.2vw,36px)}
+.brand span{font:600 clamp(18px,2vw,24px) "Barlow Condensed",sans-serif;opacity:.9}
+.hb{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:600 16px Barlow,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.hb:hover{background:#fff;color:var(--head);border-color:#fff}
+.seg{display:inline-flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px}
+.seg button{min-height:38px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:#fff;font:600 16px Barlow,sans-serif;cursor:pointer}
+.seg button.on{background:#fff;color:var(--head)}
+/* Startseite */
+.home{max-width:1240px;margin:0 auto;padding:28px max(3vw,16px) 64px}
+.homehead{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:8px}
+.homehead h2{font-size:clamp(32px,4vw,46px)}
+.homehead p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+.home h3{font-size:24px;margin:28px 0 10px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.gcard{border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.gopen{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:14px 14px 8px}
+.gopen:focus-visible{outline:3px solid var(--head);outline-offset:-3px}
+.gopen b{font:700 23px "Barlow Condensed",sans-serif;line-height:1.1}
+.gopen small{color:var(--mut);font-size:14px}
+.gtag{font:700 13px "Barlow Condensed",sans-serif;color:var(--c);letter-spacing:.03em}
+.gcard .row{padding:0 14px 14px;margin-top:auto}
+.empty{color:var(--mut);background:var(--panel);border-radius:12px;padding:16px;margin:0}
+/* Arbeitsfläche */
+.wrap{max-width:1500px;margin:0 auto;padding:14px max(3vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;align-items:start}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1001px){.stage{position:sticky;top:12px}}
+.stagebar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:10px;min-height:44px}
+.stufen{display:flex;flex-wrap:wrap;gap:6px}
+.stufen button{min-height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}
+.stufen button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stufen button.add{border-style:dashed;background:transparent;color:var(--mut)}
+.vsel{width:auto!important;min-width:180px;margin-left:auto}
+.fig{position:relative;width:100%;max-height:70vh;border-radius:12px;overflow:hidden;background:#23272e;box-shadow:0 10px 30px -14px rgba(0,0,0,.45)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.fig.edit canvas,.fig.pen canvas{touch-action:none}
+.ehint{position:absolute;left:10px;top:10px;background:rgba(15,17,20,.85);color:#fff;border-radius:8px;padding:6px 10px;font-size:14px;max-width:calc(100% - 20px);pointer-events:none}
+.selbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(15,17,20,.94);color:#fff;border-radius:12px;padding:6px 8px 6px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 20px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.selbar b{font:700 16px "Barlow Condensed",sans-serif;margin-right:4px}
+.selbar button{min-height:36px;padding:0 12px;border-radius:8px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer}
+.selbar button:hover{background:rgba(255,255,255,.26)}
+.selbar button.del{background:#c8233f}
+.selbar input[type=text],.selbar input[type=number]{min-height:36px;width:76px;padding:4px 8px;background:#fff;color:#14161a;border:0}
+.selbar label{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.phasebar{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:12px;flex-wrap:wrap}
+.phasebar b{font:700 16px "Barlow Condensed",sans-serif;letter-spacing:.02em;color:var(--mut)}
+.dots{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.dots button{min-width:30px;height:30px;border-radius:999px;border:1.5px solid var(--mut);background:transparent;color:var(--ink);font:600 13px Barlow,sans-serif;cursor:pointer;padding:0 6px}
+.dots button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dots button.addph{background:var(--head);color:#fff;border-color:var(--head);padding:0 12px;margin-left:4px}
+.capt{font-size:21px;line-height:1.35;margin:6px 0 0;min-height:2.7em;text-wrap:pretty}
+.prog{margin-top:8px;background:var(--acc);color:#14161a;border-radius:8px;padding:10px 14px;font-weight:600;font-size:18px}
+.transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.transport input[type=range]{flex:1 1 180px}
+#ePhText{font-size:19px;margin-top:8px}
+.editrow{margin-top:6px}
+.editrow input[type=text]{flex:1 1 220px;width:auto}
+.dur{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.dur input{width:76px!important}
+.card{background:var(--panel);border-radius:12px;padding:16px;margin-bottom:12px}
+.card h2{font-size:28px;margin-bottom:8px}
+.card h3{font-size:20px;margin-bottom:6px}
+.lbl{display:block;font-size:13px;color:var(--mut);margin:14px 0 5px;font-weight:600}
+.lbl:first-child{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--mut)}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.pri{background:var(--head);color:#fff;border-color:transparent}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--head);outline-offset:2px}
+input[type=range]{accent-color:var(--head);min-height:44px}
+select,input[type=text],input[type=number],textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+textarea{resize:vertical;line-height:1.4}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer;font-size:15px}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--head);flex:none}
+.chk small{display:block;color:var(--mut);font-size:13px}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.pre{white-space:pre-line;margin:0;font-size:16px}
+.srule{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.srule b{font:700 18px "Barlow Condensed",sans-serif}
+.srule p{margin:2px 0 0}
+details.card summary{cursor:pointer;font:700 18px "Barlow Condensed",sans-serif;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+details.card summary::after{content:"+";font-size:22px;color:var(--mut)}
+details.card[open] summary::after{content:"–"}
+details.card summary::-webkit-details-marker{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chips button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chips i{display:inline-block;width:14px;height:4px;border-radius:2px;outline:1px solid #888}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--panel);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs button{min-height:52px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;gap:2px;padding:0 2px}
+.tabs button small{font:700 13px "Barlow Condensed",sans-serif;opacity:.6}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.tabs button.on small{opacity:.8}
+.seg2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg2 .btn{flex-direction:column;gap:2px;min-height:58px;font-size:14px}
+.seg2 svg{width:22px;height:20px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.g4 label{font-size:13px;color:var(--mut);font-weight:600}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:6px}
+.ctr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px}
+.ctr strong{font:700 18px "Barlow Condensed",sans-serif}
+#eCtr{margin-top:12px}
+.nextstep{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.tip{position:fixed;z-index:100;max-width:300px;background:#14161a;color:#fff;font:500 14px/1.35 Barlow,sans-serif;padding:7px 11px;border-radius:8px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14)}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:#14161a;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-weight:600;max-width:90vw}
+/* Großbild */
+body.big{overflow:hidden}
+body.big .top{display:none}
+body.big .wrap{position:fixed;inset:0;max-width:none;margin:0;padding:12px 16px;gap:16px;grid-template-columns:minmax(0,1fr);background:var(--bg);z-index:40}
+body.big.regel .wrap{grid-template-columns:minmax(0,1fr) min(440px,32vw)}
+body.big #side{display:none}
+body.big.regel #side{display:block;overflow:auto;height:calc(100vh - 24px)}
+body.big .stage{display:flex;flex-direction:column;height:calc(100vh - 24px)}
+body.big .fig{flex:1;max-height:none;aspect-ratio:auto!important}
+body.big .capt{font-size:clamp(24px,2.6vw,38px);min-height:2.6em}
+body.big .prog{font-size:clamp(20px,2vw,30px)}
+body.big .phasebar b{font-size:20px}
+body.big .stufen button{font-size:20px;min-height:48px}
+body.big .pre{font-size:clamp(18px,1.5vw,24px)}
+body.big .card h2{font-size:clamp(28px,2.4vw,40px)}
+body.big .nobig{display:none!important}
+.onlybig{display:none!important}body.big .onlybig{display:inline-flex!important}
+@media(max-width:600px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{font-size:13px}.vsel{min-width:0;width:100%!important}}
+@media(prefers-reduced-motion:reduce){.top{transition:none}}
+</style>
+</head>
+<body>
+<template id="ui">
+<header class="top"><div class="in">
+  <button class="hb" id="bHome" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z" fill="currentColor"/></svg>Übersicht</button>
+  <div class="brand"><h1>Taktiktafel</h1><span id="gTitle"></span></div>
+  <div class="seg" id="modeSeg" hidden role="tablist"><button data-m="show" role="tab">Vorführen</button><button data-m="edit" role="tab">Bearbeiten</button></div>
+  <button class="hb" id="bBig" hidden title="Großbild (F)">Großbild</button>
+</div></header>
+
+<!-- ===== Startseite ===== -->
+<main class="home" id="home">
+  <div class="homehead">
+    <div><h2>Spiele &amp; Spielzüge</h2><p>Wähle ein Spiel zum Vorführen – oder lege ein eigenes an. Eigene Spiele werden automatisch in diesem Browser gespeichert.</p></div>
+    <div class="row"><button class="btn pri" id="hNew">+ Neues Spiel</button><button class="btn" id="hOpen">Datei öffnen …</button><button class="btn" id="hExport" title="Erzeugt eine HTML-Datei mit allen eigenen Spielen – z. B. für den Hallen-PC, auch offline">Als App exportieren</button></div>
+  </div>
+  <div id="homeList"></div>
+</main>
+
+<!-- ===== Spiel ===== -->
+<main class="wrap" id="work" hidden>
+  <section class="stage" id="stage">
+    <div class="stagebar"><div class="stufen" id="stufen"></div><select id="vSel" class="vsel" aria-label="Ansicht"></select></div>
+    <div class="fig" id="fig"><canvas id="cv" aria-label="Spielfeld"></canvas><div class="ehint" id="ehint" hidden></div><div class="selbar" id="selBar" hidden></div></div>
+    <div class="phasebar" id="phaseBar"><b id="capN"></b><div class="dots" id="dots"></div></div>
+    <div id="showBar">
+      <p class="capt" id="capT"></p>
+      <div class="prog" id="capQ" hidden></div>
+      <div class="transport">
+        <button class="btn" id="prev" title="Vorherige Phase (←)" aria-label="Vorherige Phase">◀︎◀︎</button>
+        <button class="btn pri" id="play" style="min-width:124px">▶︎ Start</button>
+        <button class="btn" id="next" title="Nächste Phase (→)" aria-label="Nächste Phase">▶︎▶︎</button>
+        <input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="Zeitleiste">
+        <button class="btn" id="pen" title="Live einzeichnen (P)">Stift</button>
+        <button class="btn" id="penClr" hidden>Zeichnung löschen</button>
+        <button class="btn onlybig" id="regelBtn" title="Regelkarte (R)">Regeln</button>
+        <button class="btn onlybig" id="exitBig" title="Großbild beenden (Esc)">Beenden</button>
+      </div>
+    </div>
+    <div id="editBar" hidden>
+      <textarea id="ePhText" rows="2" maxlength="400" placeholder="Was passiert in dieser Phase? Dieser Text erscheint beim Vorführen unter dem Feld."></textarea>
+      <div class="row editrow">
+        <input type="text" id="ePhQ" maxlength="200" placeholder="Prognose-Frage (optional)" aria-label="Prognose-Frage">
+        <label class="dur">Dauer <input type="number" id="ePhDur" min="0.3" max="8" step="0.1"> s</label>
+        <button class="btn sm" id="ePhLeft" title="Phase nach vorne verschieben">◀︎ Vor</button><button class="btn sm" id="ePhRight" title="Phase nach hinten verschieben">Zurück ▶︎</button>
+        <button class="btn sm" id="ePhDel">Phase löschen</button>
+      </div>
+    </div>
+  </section>
+
+  <aside id="side">
+    <!-- Vorführen -->
+    <div id="pShow">
+      <div class="card"><h2 id="rTitle"></h2><p class="pre" id="rDesc"></p><p class="hint" id="rEmpty" hidden>Noch keine Regelkarte. Unter „Bearbeiten → 1 Spiel“ kannst du Ziel und Regeln eintragen.</p>
+        <div class="srule" id="rSt"><b id="rStName"></b><p class="pre" id="rStRule"></p></div></div>
+      <details class="card nobig"><summary>Anzeige-Optionen</summary>
+        <label class="lbl" for="oPaths" style="margin-top:12px">Laufwege und Ballwege</label><select id="oPaths"><option value="phase" selected>Nur aktuelle Phase</option><option value="alle">Ganzer Ablauf</option><option value="aus">Aus</option></select>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="oStop" checked><span>An jeder Phase anhalten<small>Zeit zum Erklären zwischen den Schritten</small></span></label>
+        <label class="chk"><input type="checkbox" id="oLanes"><span>Passwege einblenden<small>weiß = frei, rot gestrichelt mit × = zugestellt</small></span></label>
+        <label class="chk"><input type="checkbox" id="oProg"><span>Prognose-Modus<small>blendet kommende Wege aus und stellt an Entscheidungspunkten eine Frage</small></span></label>
+        <label class="lbl" for="speed">Tempo</label><select id="speed"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select>
+        <p class="hint">Tasten: Leertaste Start/Pause · ← → Phase · F Großbild · R Regeln · P Stift · 1–9 Stufe. Ein Presenter-Klicker funktioniert auch. Spieler antippen hebt ihn hervor.</p>
+      </details>
+    </div>
+
+    <!-- Bearbeiten -->
+    <div id="pEdit" hidden>
+      <div class="tabs" id="eTabs" role="tablist">
+        <button data-tab="spiel" role="tab"><small>1</small>Spiel</button>
+        <button data-tab="feld" role="tab"><small>2</small>Feld</button>
+        <button data-tab="auf" role="tab"><small>3</small>Aufstellung</button>
+        <button data-tab="ablauf" role="tab"><small>4</small>Ablauf</button>
+      </div>
+
+      <div class="card" data-pane="spiel">
+        <label class="lbl" for="eTitle">Name</label><input type="text" id="eTitle" maxlength="80">
+        <label class="lbl" for="eDesc">Regelkarte: Ziel, Regeln, Material</label><textarea id="eDesc" rows="7" maxlength="3000" placeholder="Ziel: …&#10;Regeln: …&#10;Material: …"></textarea>
+        <label class="lbl" for="eStName" id="eStLbl">Stufe</label><input type="text" id="eStName" maxlength="60">
+        <label class="lbl" for="eStRule">Kurzregel dieser Stufe (optional)</label><textarea id="eStRule" rows="2" maxlength="600"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="eStDel">Diese Stufe löschen</button></div>
+        <p class="hint">Weitere Stufen legst du mit „+ Stufe“ über dem Feld an.</p>
+        <div class="nextstep"><button class="btn pri wide" data-go="feld">Weiter: Feld festlegen →</button></div>
+      </div>
+
+      <div class="card" data-pane="feld" hidden>
+        <label class="lbl" for="eFeld">Untergrund</label>
+        <select id="eFeld"><optgroup label="Sporthalle (mit allen Linien)"><option value="halle1">Einfeldhalle (27 × 15 m)</option><option value="halle2">Zweifeldhalle (44 × 22 m)</option><option value="halle3">Dreifeldhalle (45 × 27 m)</option></optgroup>
+          <optgroup label="Einzelnes Spielfeld"><option value="handball">Handballfeld</option><option value="basketball">Basketballfeld</option><option value="fussball">Fußball-Kleinfeld</option><option value="volleyball">Volleyballfeld</option></optgroup></select>
+        <div id="eHalle"><label class="lbl">Linien hervorheben</label><div class="chips" id="eLinien"></div>
+          <div id="eVorhWrap"><label class="lbl">Trennvorhänge</label><div class="chips" id="eVorh"></div></div></div>
+        <label class="lbl">Spielfelder abstecken</label>
+        <div class="chips" id="eSplit"></div>
+        <p class="hint">Oder direkt auf dem Boden ein Rechteck aufziehen. Ein Spielfeld wählst du an seinem Rand an, um es zu verschieben oder zu löschen.</p>
+        <div class="nextstep"><button class="btn pri wide" data-go="auf">Weiter: Aufstellung →</button></div>
+      </div>
+
+      <div class="card" data-pane="auf" hidden>
+        <h3>Personen pro Spielfeld</h3>
+        <div class="g4"><label>Team A ●<input type="number" id="nA" min="0" max="15" value="5"></label><label>Team B ▲<input type="number" id="nB" min="0" max="15" value="5"></label><label>Team C ■<input type="number" id="nC" min="0" max="15" value="0"></label><label>Bälle<input type="number" id="nBall" min="0" max="6" value="1"></label></div>
+        <button class="btn pri wide" id="eAuto" style="margin-top:8px">Spieler aufstellen</button>
+        <p class="hint" id="eAutoHint">Danach einfach auf dem Feld zurechtschieben.</p>
+        <label class="lbl">Einzeln hinzufügen</label>
+        <div class="row"><button class="btn sm" data-add="A">+ Spieler A</button><button class="btn sm" data-add="B">+ Spieler B</button><button class="btn sm" data-add="C">+ Spieler C</button><button class="btn sm" data-add="ball">+ Ball</button></div>
+        <label class="lbl">Material – anklicken, dann aufs Feld tippen</label>
+        <div class="chips" id="eMat"></div>
+        <label class="lbl">Zähler (z. B. Pässe)</label>
+        <div class="g2"><input type="text" id="eCName" value="Pässe" maxlength="20" aria-label="Name des Zählers"><input type="number" id="eCGoal" value="10" min="0" max="999" aria-label="Ziel"></div>
+        <button class="btn sm" id="eCAdd" style="margin-top:6px">Zähler je Spielfeld anlegen</button>
+        <div class="nextstep"><button class="btn pri wide" data-go="ablauf">Weiter: Ablauf →</button></div>
+      </div>
+
+      <div class="card" data-pane="ablauf" hidden>
+        <div class="seg2" id="abTools">
+          <button class="btn on" data-t="move"><svg viewBox="0 0 22 20"><path d="M11 1v18M2 10h18M11 1 8 4M11 1l3 3M11 19l-3-3M11 19l3-3M2 10l3-3M2 10l3 3M20 10l-3-3M20 10l-3 3" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Bewegen</button>
+          <button class="btn" data-t="pass"><svg viewBox="0 0 22 20"><circle cx="4" cy="15" r="3" fill="currentColor"/><circle cx="18" cy="5" r="3" fill="currentColor"/><path d="M7 13 15 7" stroke="#e0a800" stroke-width="2.4" stroke-dasharray="2 3"/></svg>Pass</button>
+          <button class="btn" data-t="mark"><svg viewBox="0 0 22 20"><circle cx="11" cy="10" r="4" fill="#e0a800"/><circle cx="11" cy="10" r="8" stroke="#e0a800" stroke-width="1.8" fill="none"/></svg>Markieren</button>
+        </div>
+        <p class="hint" id="abHelp"></p>
+        <div id="eCtr"></div>
+        <div class="nextstep"><button class="btn pri wide" id="ePreview">▶︎ Ab dieser Phase vorführen</button></div>
+      </div>
+
+      <div class="foot"><button class="btn sm" id="undo">↶ Rückgängig</button><button class="btn sm" id="eSave">Als Datei speichern</button></div>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fileIn" accept=".json,application/json" multiple hidden>
+</template>
+<script type="application/json" id="sammlung">[]</script>
+<script id="app">
+{
+document.body.prepend(document.getElementById('ui').content.cloneNode(true));
+const M=2,PI=Math.PI,TAU=PI*2;
+const $=q=>document.querySelector(q);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Math.random().toString(36).slice(2,9);
+const num=v=>typeof v==='number'&&isFinite(v);
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const deep=o=>JSON.parse(JSON.stringify(o));
+const r1=v=>Math.round(v*100)/100;
+const cv=$('#cv'),fig=$('#fig'),ctx=cv.getContext('2d');
+let dpr=1,cw=0,ch=0,s=1,ox=0,oy=0,R=12;
+const line=(c,a,b,x,y)=>{c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke();};
+const both=(c,L,f)=>{f();c.save();c.translate(L,0);c.scale(-1,1);f();c.restore();};
+
+/* ================= Linien der Sportarten (lokale Koordinaten in m) ================= */
+function hbLines(c,zone){const area=r=>{c.beginPath();c.moveTo(0,8.5-r);c.arc(0,8.5,r,-PI/2,0);c.lineTo(r,11.5);c.arc(0,11.5,r,0,PI/2);};
+ both(c,40,()=>{if(zone){area(6);c.closePath();c.fillStyle=zone;c.fill();}area(6);c.stroke();
+  c.save();c.beginPath();c.rect(0,0,40,20);c.clip();c.setLineDash([.45,.45]);area(9);c.stroke();c.restore();
+  line(c,7,9.5,7,10.5);line(c,4,9.85,4,10.15);c.save();c.fillStyle='rgba(255,255,255,.3)';c.fillRect(-1,8.5,1,3);c.restore();c.strokeRect(-1,8.5,1,3);});
+ c.strokeRect(0,0,40,20);line(c,20,0,20,20);}
+function bbLines(c,L,W,paint){const by=W/2,dy=by-.9,dx=Math.sqrt(Math.max(0,6.75*6.75-dy*dy)),a=Math.atan2(dy,dx);
+ both(c,L,()=>{if(paint){c.fillStyle=paint;c.fillRect(0,by-2.45,5.8,4.9);}c.strokeRect(0,by-2.45,5.8,4.9);
+  c.beginPath();c.arc(5.8,by,1.8,-PI/2,PI/2);c.stroke();c.save();c.setLineDash([.3,.3]);c.beginPath();c.arc(5.8,by,1.8,PI/2,PI*1.5);c.stroke();c.restore();
+  c.beginPath();c.moveTo(0,.9);c.lineTo(1.575+dx,.9);c.arc(1.575,by,6.75,-a,a);c.lineTo(0,W-.9);c.stroke();
+  const w=c.lineWidth;c.lineWidth=w*1.8;line(c,1.2,by-.9,1.2,by+.9);c.beginPath();c.arc(1.575,by,.3,0,TAU);c.stroke();c.lineWidth=w;});
+ c.strokeRect(0,0,L,W);line(c,L/2,0,L/2,W);c.beginPath();c.arc(L/2,by,1.8,0,TAU);c.stroke();}
+function vbLines(c){c.strokeRect(0,0,18,9);line(c,6,0,6,9);line(c,9,0,9,9);line(c,12,0,12,9);}
+function badLines(c){const L=13.4,W=6.1,m=L/2;c.strokeRect(0,0,L,W);line(c,0,.46,L,.46);line(c,0,W-.46,L,W-.46);
+ line(c,m-1.98,0,m-1.98,W);line(c,m+1.98,0,m+1.98,W);line(c,.76,0,.76,W);line(c,L-.76,0,L-.76,W);line(c,0,W/2,m-1.98,W/2);line(c,m+1.98,W/2,L,W/2);
+ c.save();c.setLineDash([.2,.2]);line(c,m,-.3,m,W+.3);c.restore();}
+const LINECOL={handball:'#ffffff',basketball:'#15181c',volleyball:'#ffd23f',badminton:'#ff6b5e'};
+const LINENAME={handball:'Handball',basketball:'Basketball',volleyball:'Volleyball',badminton:'Badminton'};
+const SETDIM={handball:[40,20],basketball:[28,15],volleyball:[18,9],badminton:[13.4,6.1]};
+function drawSet(set,c,L,W){if(set==='handball')hbLines(c);else if(set==='basketball')bbLines(c,L,W);else if(set==='volleyball')vbLines(c);else badLines(c);}
+
+/* ================= Untergründe ================= */
+const FIELDS={
+ halle1:{name:'Einfeldhalle',L:27,W:15,halle:1,head:'#23463d',curt:[],sets:{basketball:[[13.5,7.5,0,26,14]],volleyball:[[13.5,7.5,0]],badminton:[[13.5,3.95,0],[13.5,11.05,0]]}},
+ halle2:{name:'Zweifeldhalle',L:44,W:22,halle:1,head:'#23463d',curt:[22],sets:{handball:[[22,11,0]],basketball:[[22,11,0,28,15]],volleyball:[[11,11,1],[33,11,1]],badminton:[6,16,28,38].map(x=>[x,11,1])}},
+ halle3:{name:'Dreifeldhalle',L:45,W:27,halle:1,head:'#23463d',curt:[15,30],sets:{handball:[[22.5,13.5,0]],basketball:[[22.5,13.5,0,28,15]],volleyball:[[7.5,13.5,1],[22.5,13.5,1],[37.5,13.5,1]],badminton:[3.9,11.1,18.9,26.1,33.9,41.1].map(x=>[x,13.5,1])}},
+ handball:{name:'Handballfeld',L:40,W:20,head:'#1c3d66',floor:'#28507f',draw(c){c.fillStyle='#3a6ca3';c.fillRect(0,0,40,20);c.strokeStyle='#fff';hbLines(c,'#e8a33d');}},
+ basketball:{name:'Basketballfeld',L:28,W:15,head:'#6b3519',floor:'#7a4a2a',draw(c,lw){c.fillStyle='#d49a5e';c.fillRect(0,0,28,15);c.save();c.strokeStyle='rgba(90,50,20,.13)';c.lineWidth=lw;for(let y=.5;y<15;y+=.5)line(c,0,y,28,y);c.restore();c.strokeStyle='#fff';bbLines(c,28,15,'rgba(165,62,30,.55)');}},
+ fussball:{name:'Fußball-Kleinfeld',L:40,W:25,head:'#1d5530',floor:'#2c6b3b',draw(c){c.fillStyle='#3d8b4f';c.fillRect(0,0,40,25);c.fillStyle='rgba(255,255,255,.06)';for(let x=0;x<40;x+=8)c.fillRect(x,0,4,25);
+  c.strokeStyle='#fff';both(c,40,()=>{c.strokeRect(0,6.5,6,12);c.save();c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-1,11,1,3);c.restore();c.strokeRect(-1,11,1,3);});
+  c.strokeRect(0,0,40,25);line(c,20,0,20,25);c.beginPath();c.arc(20,12.5,3,0,TAU);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(20,12.5,.18,0,TAU);c.fill();}},
+ volleyball:{name:'Volleyballfeld',L:18,W:9,head:'#1f527a',floor:'#2d6c9b',draw(c,lw){c.fillStyle='#e2793a';c.fillRect(0,0,18,9);c.strokeStyle='#fff';c.lineWidth=lw*2.4;vbLines(c);
+  c.strokeStyle='#1b1b1b';c.lineWidth=lw*5;line(c,9,-.9,9,9.9);c.fillStyle='#1b1b1b';c.beginPath();c.arc(9,-1,.16,0,TAU);c.arc(9,10,.16,0,TAU);c.fill();}}
+};
+function drawGround(c,lw,g){const F=FIELDS[g.feld.typ];
+ if(!F.halle){c.lineWidth=lw*2;F.draw(c,lw);return;}
+ c.fillStyle='#5f8276';c.fillRect(0,0,F.L,F.W);
+ const hl=g.feld.linien||[];
+ const pass=on=>{for(const set of ['badminton','volleyball','basketball','handball']){const pl=F.sets[set];if(!pl||hl.includes(set)!==on)continue;
+  c.globalAlpha=on?1:(hl.length?.14:.3);c.strokeStyle=LINECOL[set];
+  for(const [cx,cy,rot,Lc,Wc] of pl){const L0=Lc||SETDIM[set][0],W0=Wc||SETDIM[set][1];c.lineWidth=lw*(on?2.8:1.6);c.save();c.translate(cx,cy);if(rot)c.rotate(PI/2);c.translate(-L0/2,-W0/2);drawSet(set,c,L0,W0);c.restore();}}
+  c.globalAlpha=1;};
+ pass(false);pass(true);
+ (g.feld.vorhang||[]).forEach(i=>{const x=F.curt[i];if(x==null)return;c.fillStyle='rgba(28,32,38,.8)';c.fillRect(x-.14,0,.28,F.W);c.save();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=lw;c.setLineDash([.4,.3]);line(c,x,0,x,F.W);c.restore();});
+ c.strokeStyle='#15181c';c.lineWidth=lw*3;c.strokeRect(0,0,F.L,F.W);}
+
+/* ================= Material ================= */
+const MAT={huetchen:{name:'Hütchen',r:.3},reifen:{name:'Reifen',r:.4},matte:{name:'Matte',w:2,h:1},kasten:{name:'Kasten',w:1.6,h:.9},minitor:{name:'Minitor',w:1.4,h:.7},bank:{name:'Langbank',w:3.5,h:.35}};
+function drawConePx(x,y,sc){const r=Math.max(5,s*.24)*(sc||1);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(x+2,y+2,r,0,TAU);ctx.fill();
+ ctx.fillStyle='#ff7a00';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.lineWidth=Math.max(1.5,r*.22);ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(x,y,r*.55,0,TAU);ctx.stroke();ctx.fillStyle='#c55400';ctx.beginPath();ctx.arc(x,y,r*.22,0,TAU);ctx.fill();}
+function matSize(m){const d=MAT[m.typ];return d.r?[d.r*2,d.r*2]:[d.w,d.h];}
+function drawMat(m,sel){const [x,y]=toPx(m.x,m.y),d=MAT[m.typ];ctx.save();ctx.translate(x,y);ctx.rotate((m.rot||0)*PI/180);
+ const w=(d.w||0)*s,h=(d.h||0)*s;
+ if(m.typ==='huetchen'){ctx.restore();drawConePx(x,y);ctx.save();ctx.translate(x,y);}
+ else if(m.typ==='reifen'){ctx.lineWidth=Math.max(3,s*.08);ctx.strokeStyle='#2f80ed';ctx.beginPath();ctx.arc(0,0,d.r*s,0,TAU);ctx.stroke();}
+ else{ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-w/2+3,-h/2+3,w,h);
+  if(m.typ==='matte'){ctx.fillStyle='#3e5f8f';ctx.strokeStyle='#a9c2e6';}else if(m.typ==='minitor'){ctx.fillStyle='rgba(255,255,255,.25)';ctx.strokeStyle='#fff';}else{ctx.fillStyle='#c58b4c';ctx.strokeStyle='#6e4520';}
+  ctx.lineWidth=2;if(m.typ==='minitor'){ctx.fillRect(-w/2,-h/2,w,h);ctx.lineWidth=Math.max(3,s*.08);ctx.beginPath();ctx.moveTo(-w/2,h/2);ctx.lineTo(-w/2,-h/2);ctx.lineTo(w/2,-h/2);ctx.lineTo(w/2,h/2);ctx.stroke();}
+  else{ctx.fillRect(-w/2,-h/2,w,h);ctx.strokeRect(-w/2,-h/2,w,h);if(m.typ==='kasten'){ctx.lineWidth=1.2;for(let i=1;i<4;i++)line(ctx,-w/2+w*i/4,-h/2,-w/2+w*i/4,h/2);}}}
+ if(sel){const [mw,mh]=matSize(m);ctx.setLineDash([5,4]);ctx.lineWidth=2.5;ctx.strokeStyle='#ffd21f';ctx.strokeRect(-mw*s/2-6,-mh*s/2-6,mw*s+12,mh*s+12);}
+ ctx.restore();}
+
+/* ================= Beispiel-Spielzüge (Spielzüge aus v1) ================= */
+const P=(team,list)=>list.map(([id,label])=>({id,team,label}));
+const HB_A=P('A',[['LA','LA'],['RL','RL'],['RM','RM'],['RR','RR'],['RA','RA'],['KM','KM']]);
+const HB_B=P('B',[['d1','1'],['d2','2'],['d3','3'],['d4','4'],['d5','5'],['d6','6'],['tw','TW']]);
+const HB_ATT={LA:[37.6,1.0],RL:[30.8,4.6],RM:[29.8,10],RR:[30.8,15.4],RA:[37.6,19],KM:[33.8,10.1]};
+const HB_DEF={d1:[37.2,2.4],d2:[33.8,5.2],d3:[33.2,8.4],d4:[33.2,11.6],d5:[33.8,14.8],d6:[37.4,17.4],tw:[39.2,10]};
+const BB_A=P('A',[['a1','1'],['a2','2'],['a3','3'],['a4','4'],['a5','5']]),BB_B=P('B',[['v1','1'],['v2','2'],['v3','3'],['v4','4'],['v5','5']]);
+const PR0={a1:[19.2,7.5],a2:[21.6,2.2],a3:[21.6,12.8],a4:[26.6,.5],a5:[23.2,10.2],v1:[20.2,7.6],v2:[22.4,2.9],v3:[22.4,12.2],v4:[25.6,1.6],v5:[24,9.6]};
+const FB_A=P('A',[['fTW','TW'],['f1','A1'],['f2','A2'],['f3','A3'],['f4','A4']]),FB_B=P('B',[['gTW','TW'],['g1','B1'],['g2','B2'],['g3','B3'],['g4','B4']]);
+const VB_A=P('A',[['z','Z'],['p4','4'],['p3','3'],['p5','5'],['p6','6'],['p1','1']]),VB_B=P('B',[['q1','1'],['q2','2'],['q3','3'],['q4','4'],['q5','5'],['q6','6']]);
+const VB0={z:[7.6,7.0],p4:[4.6,1.6],p3:[7.6,4.2],p5:[3.2,1.8],p6:[3.6,4.6],p1:[3.4,7.3],q1:[18.8,1.6],q2:[10.6,1.6],q3:[10.6,4.5],q4:[10.6,7.4],q5:[15.5,7.4],q6:[15.5,4.5]};
+const V1=[
+ ['handball','rechts',{title:'Doppelpass (Give & Go)',players:[...HB_A,...HB_B],phases:[
+   {pos:{...HB_ATT,...HB_DEF},ball:'RL',text:'Ausgangslage: RL hat den Ball, die Abwehr steht 6:0 an der 6-m-Linie.'},
+   {dur:1.2,pos:{RL:[32.4,5.0],d2:[33.0,5.0]},text:'RL läuft dynamisch an und bindet Abwehrspieler 2 – der tritt heraus.'},
+   {dur:.7,pos:{RL:[32.6,5.4],RM:[30.6,9.6],d3:[32.9,8.6]},ball:'RM',text:'Pass zu RM. Der Ball ist weg – aber RL bleibt nicht stehen.',frage:'RL hat abgespielt. Was sollte er jetzt sofort tun?'},
+   {dur:1.0,pos:{RL:[33.9,7.0],d2:[33.3,5.6],d3:[32.8,8.9],RM:[31,9.4]},text:'RL startet sofort in die Lücke zwischen 2 und 3 – er gibt den Ball ab und geht.'},
+   {dur:.5,pos:{RL:[34.4,7.3],d3:[33.3,8.3]},ball:'RL',text:'RM spielt sofort zurück – direkt in den Lauf.'},
+   {dur:.6,pos:{RL:[35.4,7.6],tw:[39.3,9.4]},ball:[40.4,8.9],text:'Sprungwurf über die 6-m-Linie. Abwehrspieler 2 kommt nicht mehr hinterher.'}]}],
+ ['handball','rechts',{title:'Abwehr verschiebt zur Ballseite (6:0)',players:[...HB_A,...HB_B],phases:[
+   {pos:{...HB_ATT,...HB_DEF,RL:[31.2,4.8],d2:[33.0,5.0],d3:[33.4,7.6],d4:[33.4,10.8],d5:[33.9,14.0],d1:[37.2,2.4],d6:[37.4,17.4]},ball:'RL',text:'Ball bei RL: Abwehrspieler 2 tritt heraus, 3 sichert innen ab, alle anderen rücken zur Ballseite.',frage:'Der Ball geht gleich zu RM. Wer muss heraustreten, wer sichert ab?'},
+   {dur:.9,pos:{RM:[30.4,10],RL:[30.8,4.6],d2:[33.8,5.6],d3:[32.6,9.2],d4:[33.3,11.0],d5:[33.8,14.2],d1:[37.3,2.2]},ball:'RM',text:'Pass zu RM: Jetzt tritt 3 heraus. 2 und 4 rücken nach innen und sichern ihn ab.'},
+   {dur:.9,pos:{RR:[31.2,15.2],RM:[29.8,10],d3:[33.3,8.6],d4:[33.4,11.6],d5:[33.0,14.8],d2:[34.0,6.2],d6:[37.2,17.0],d1:[37.6,2.8]},ball:'RR',text:'Pass zu RR: 5 tritt heraus, 4 sichert innen. Die ballferne Seite (1, 2) verdichtet die Mitte.',frage:'Gleich geht der Ball auf Außen. Was passiert im Abwehrblock?'},
+   {dur:.9,pos:{RA:[37.3,18.6],RR:[30.8,15.4],d6:[36.9,17.8],d5:[33.8,15.0],d4:[33.3,12.4],d3:[33.3,9.6],d2:[33.8,6.8],d1:[36.4,3.4]},ball:'RA',text:'Pass auf Außen: 6 attackiert, der ganze Block verschiebt mit. Faustregel: Der Ballnächste greift an, die Nachbarn sichern.'}]}],
+ ['handball','ganz',{title:'Gegenstoß (1. Welle)',players:[...P('A',[['gTW','TW'],['gLA','LA'],['gRL','RL'],['gRM','RM'],['gKM','KM'],['gRR','RR'],['gRA','RA']]),...P('B',[['b1','1'],['b2','2'],['b3','3'],['b4','4'],['b5','5'],['b6','6'],['btw','TW']])],phases:[
+   {pos:{gTW:[.8,10],gLA:[6.2,2.2],gRL:[6.6,5.6],gRM:[6.8,8.6],gKM:[6.8,11.4],gRR:[6.6,14.4],gRA:[6.2,17.8],b1:[8,1.6],b2:[10.2,5],b3:[11,10],b4:[7.4,9.4],b5:[10.2,15],b6:[8,18.4],btw:[39.2,10]},ball:'gTW',text:'Der Torwart hält – Ballgewinn! Jetzt zählt jede Sekunde.',frage:'Wer kann am schnellsten in den freien Raum laufen?'},
+   {dur:1.4,pos:{gLA:[17,2],gRA:[18,17.6],gRL:[11,5.5],gRM:[11.5,8.8],gKM:[10.5,11.5],gRR:[11,14.3],b1:[9.6,2.4],b2:[12,5.2],b3:[12.8,9.8],b4:[9.4,9.6],b5:[12,14.6],b6:[9.6,17.6]},text:'Die Außen sprinten sofort los (1. Welle). Team B muss erst umschalten.'},
+   {dur:1.1,pos:{gRA:[27,17],gLA:[27,2.6],gRL:[16,5.6],gRM:[16.5,9.2],gKM:[15.5,11.6],gRR:[16,14.2],b1:[14,3],b2:[16.5,5.6],b3:[17,10],b4:[14,10],b5:[16.8,14],b6:[14.5,16.8],btw:[39,10.5]},ball:'gRA',text:'Langer Pass des Torwarts in den Lauf von RA.'},
+   {dur:1.0,pos:{gRA:[33.6,14.2],gLA:[32,4],btw:[38.8,11.4],b5:[22,13.6],b6:[20,16],b3:[21,10],gRM:[21,9.5],gRL:[21,5.8],gRR:[21,13.4],gKM:[20,11.5]},text:'RA zieht zur Mitte – der Torwart muss sich entscheiden.'},
+   {dur:.5,pos:{gRA:[35,13.4],btw:[38.9,11.6]},ball:[40.4,9.0],text:'Wurf ins lange Eck – Tor, bevor die Abwehr steht.'}]}],
+ ['basketball','rechts',{title:'Pick & Roll',players:[...BB_A,...BB_B],phases:[
+   {pos:{...PR0},ball:'a1',text:'Ausgangslage: 1 bringt den Ball nach vorne, Verteidiger 1 steht zwischen ihm und dem Korb.'},
+   {dur:1.1,pos:{a5:[20.5,8.6],v5:[21.6,9.2],a1:[19,7.4]},text:'Center 5 stellt einen Block direkt neben Verteidiger 1.',frage:'Auf welcher Seite des Blocks sollte 1 vorbeidribbeln?'},
+   {dur:1.2,pos:{a1:[21.6,9.9],v1:[20.4,8.0],v5:[22.4,10.3],a5:[20.6,8.8]},text:'1 dribbelt eng am Block vorbei. Verteidiger 1 bleibt hängen – also muss 5 aushelfen.',frage:'Verteidiger 5 hilft beim Ballführer aus. Wer ist jetzt frei?'},
+   {dur:1.0,pos:{a5:[24.6,8.4],a1:[22.2,10.4],v5:[22.8,10.6],v1:[21.4,9.4],v4:[25.4,2.4]},text:'Roll: 5 dreht ab und läuft zum Korb – sein Verteidiger steht beim Ballführer.'},
+   {dur:.5,pos:{a5:[25.4,8.1],v4:[25.0,4.6]},ball:'a5',text:'Pass zum abrollenden 5.'},
+   {dur:.5,pos:{a5:[25.9,7.8]},ball:[26.425,7.5],text:'Korbleger. Zwei Angreifer stellen einen Verteidiger vor eine unlösbare Entscheidung.'}]}],
+ ['basketball','rechts',{title:'Give & Go (Backdoor-Cut)',players:[...BB_A,...BB_B],phases:[
+   {pos:{a1:[19,7.8],a2:[21.4,2.4],a3:[26.6,14.5],a4:[21.4,12.6],a5:[24.6,11.4],v1:[20,7.7],v2:[22.2,3],v3:[25.6,13.6],v4:[22.2,12],v5:[25.2,10.8]},ball:'a1',text:'Ausgangslage: 1 hat den Ball oben, 2 steht auf dem Flügel.'},
+   {dur:.8,pos:{a2:[21.6,2.6],v1:[19.8,7.2],v2:[22.3,3.2]},ball:'a2',text:'1 passt auf den Flügel zu 2.',frage:'Verteidiger 1 dreht den Kopf zum Ball. Was macht 1 jetzt?'},
+   {dur:1.1,pos:{a1:[22.8,6.6],v1:[20.6,6.4]},text:'Sofort nach dem Pass schneidet 1 zum Korb. Verteidiger 1 schaut zum Ball und verliert seinen Gegenspieler.'},
+   {dur:.6,pos:{a1:[25,7],v1:[22.4,6.8],v5:[25,9.4]},ball:'a1',text:'Rückpass in den Lauf: Gib den Ball – und geh!'},
+   {dur:.5,pos:{a1:[25.8,7.3]},ball:[26.425,7.5],text:'Korbleger.'}]}],
+ ['fussball','ganz',{title:'Anbieten & Passdreieck',players:[...FB_A,...FB_B],phases:[
+   {pos:{fTW:[1.5,12.5],f1:[12,7],f2:[12,18],f3:[21.5,10.6],f4:[24,19],gTW:[38.5,12.5],g1:[15,8.2],g2:[17,16.5],g3:[26,11],g4:[27,18]},ball:'f1',text:'A1 hat den Ball. A3 steht genau im Deckungsschatten von B1 – der Pass ist nicht möglich. Tipp: „Passwege einblenden“.',frage:'Wohin muss A3 laufen, damit A1 ihn anspielen kann?'},
+   {dur:1.2,pos:{f3:[20.5,4.6],g1:[14.2,7.9],g3:[25,9],f2:[15,17]},text:'A3 löst sich seitlich aus dem Schatten – jetzt ist der Passweg offen.'},
+   {dur:.8,pos:{f3:[21,4.8],g3:[24,6.6],f2:[18,16]},ball:'f3',text:'Flacher Pass in den Fuß.'},
+   {dur:1.1,pos:{f1:[19,10.5],f2:[25.5,15.5],f3:[22,5.2],g1:[17,8.4],g3:[24.6,7],g4:[28,16.5],g2:[21,15.5],f4:[30,21]},text:'A1 rückt nach, A2 öffnet die Breite – ein Passdreieck entsteht: Der Ballführer hat immer zwei Anspielstationen.',frage:'B3 läuft A3 an. Welche Anspielstation ist jetzt die beste?'},
+   {dur:.8,pos:{f2:[27,15],g4:[29,17.4]},ball:'f2',text:'Diagonalpass zu A2 in den freien Raum.'},
+   {dur:.9,pos:{f2:[32,13.8],g4:[30.6,15.2],gTW:[38,12.9]},text:'A2 dribbelt Richtung Tor.'},
+   {dur:.5,ball:[40.4,11.5],text:'Abschluss flach ins Eck.'}]}],
+ ['fussball','ganz',{title:'Überzahl auf außen: Hinterlaufen',players:[...FB_A,...FB_B],phases:[
+   {pos:{fTW:[1.5,12.5],f1:[14,12.5],f2:[21,22],f3:[26,11],f4:[17,20],gTW:[38.5,12.5],g1:[25,21],g2:[30,12],g3:[22,13],g4:[18,8]},ball:'f2',text:'A2 hat den Ball auf außen, B1 stellt ihn. Im 1 gegen 1 ist das schwierig.',frage:'Wie kann Team A hier eine Überzahl schaffen?'},
+   {dur:1.3,pos:{f2:[23,21],f4:[24.5,23.8],g1:[26,20.8]},text:'A4 hinterläuft: Er sprintet außen an A2 vorbei – jetzt ist es 2 gegen 1.'},
+   {dur:1.0,pos:{f2:[25,18.5],g1:[27,19],f4:[29,23.8],f3:[30,10],g2:[31.5,13]},text:'A2 dribbelt nach innen und zieht B1 mit.',frage:'B1 folgt A2. Wer ist jetzt frei?'},
+   {dur:.8,pos:{f4:[31.5,23.6],f3:[33,11],g2:[33.5,13.5]},ball:'f4',text:'Pass in den Lauf von A4 an der Seitenlinie.'},
+   {dur:.9,pos:{f3:[35,10.8],f4:[33.5,22],g2:[35,13]},ball:'f3',text:'Querpass in die Mitte zu A3.'},
+   {dur:.4,ball:[40.4,12],text:'Direktabnahme – Tor.'}]}],
+ ['volleyball','ganz',{title:'Annahme – Zuspiel – Angriff',players:[...VB_A,...VB_B],phases:[
+   {pos:{...VB0},ball:'q1',text:'Team B schlägt auf. Team A steht im Annahmeriegel, der Zuspieler (Z) wartet am Netz.',frage:'Wohin muss die Annahme gespielt werden?'},
+   {dur:1.3,pos:{p6:[3.8,4.2],q1:[16.2,2.0],z:[8.0,5.6]},ball:'p6',text:'Der Aufschlag kommt – Spieler 6 nimmt im Bagger an.'},
+   {dur:1.0,pos:{z:[8.0,5.2],p4:[5.2,.8],q3:[10.4,4.4]},ball:'z',text:'Die Annahme geht hoch zum Zuspieler, etwa 1 m vor dem Netz.',frage:'Der Zuspieler hat den Ball. Wer greift an?'},
+   {dur:.9,pos:{p4:[8.3,1.6],q2:[9.5,1.5],q3:[9.6,3.4]},ball:'p4',text:'Pritschen-Zuspiel nach außen – Angreifer 4 läuft an und springt ab.'},
+   {dur:.5,pos:{p4:[8.0,1.8],q6:[15,5.6]},ball:[14.5,7.6],text:'Angriff diagonal durch die Lücke im Block. Merke: Annahme – Zuspiel – Angriff.'}]}]
+];
+function convV1(sport,view,p,id){return fixGame({id,art:'Spielzug',titel:p.title,beschreibung:'',feld:{typ:sport,linien:[],vorhang:[]},ansicht:view,
+ stufen:[{titel:'Ablauf',regel:'',felder:[],material:[],spieler:p.players,baelle:['ball'],zaehler:[],
+  phasen:p.phases.map(f=>({dur:f.dur||1.2,text:f.text||'',frage:f.frage||'',pos:f.pos||{},b:f.ball!=null?{ball:f.ball}:{},z:{},marks:[]}))}]});}
+
+/* ================= Parteiball (Musterspiel) ================= */
+function parteiball(){
+ const tr=([x,y])=>[r1(x+13.5),r1(15-y)];
+ const spieler=[];[1,2].forEach(f=>{const sx=f===2?'_2':'';for(let i=1;i<=5;i++)spieler.push({id:'a'+i+sx,team:'A',label:String(i)});for(let i=1;i<=5;i++)spieler.push({id:'b'+i+sx,team:'B',label:String(i)});});
+ const felder=[{x:.5,y:.5,w:12.5,h:14,huetchen:true},{x:14,y:.5,w:12.5,h:14,huetchen:true}];
+ const zaehler=[{id:'c1',name:'Pässe',ziel:10,feld:0,auto:true,x:6.75,y:.5},{id:'c2',name:'Pässe',ziel:10,feld:1,auto:true,x:20.25,y:.5}];
+ const build=seq=>seq.map(f=>{const pos={};for(const k in f.pos||{}){pos[k]=f.pos[k];pos[k+'_2']=tr(f.pos[k]);}
+  const o={dur:f.dur||1.2,text:f.text||'',frage:f.frage||'',pos,b:{},z:{},marks:[]};
+  if(f.ball!=null){o.b.p1=f.ball;o.b.p2=typeof f.ball==='string'?f.ball+'_2':tr(f.ball);}
+  if(f.z){o.z.c1={...f.z};o.z.c2={...f.z};}
+  (f.marks||[]).forEach(m=>{o.marks.push(m,tr(m));});return o;});
+ const P0={a1:[3,3],a2:[9.5,2.6],a3:[6.5,7.5],a4:[3,12],a5:[10,12],b1:[2.2,4.4],b2:[8.4,3.7],b3:[7.6,8.3],b4:[4.1,10.8],b5:[9,10.9]};
+ const st=(titel,regel,seq)=>({titel,regel,felder:deep(felder),material:[],spieler:deep(spieler),baelle:['p1','p2'],zaehler:deep(zaehler),phasen:build(seq)});
+ return fixGame({id:'b-parteiball',art:'Spiel',titel:'Parteiball',feld:{typ:'halle1',linien:[],vorhang:[]},ansicht:'ganz',
+  beschreibung:'Ziel: 10 Pässe hintereinander im eigenen Team.\nDas andere Team versucht, Pässe abzufangen oder zu stören.\n\nRegeln\n• Mit dem Ball nicht laufen.\n• Kein direkter Rückpass zum Passgeber.\n• Ballverlust: Das andere Team zählt ab 0.\n• Laut mitzählen!\n\nOrganisation: 2 Felder, je 5 gegen 5.\nMaterial: 1 Ball pro Feld, Hütchen, Leibchen.',
+  stufen:[
+   st('Stufe 1: 10 Pässe','10 Pässe im eigenen Team = 1 Punkt.',[
+    {pos:P0,ball:'a1',z:{v:0,t:'A'},text:'Team A (Kreise) hat den Ball. Ziel: 10 Pässe im eigenen Team. Team B (Dreiecke) versucht, das zu verhindern.',frage:'Wie kann sich Team A anbieten, damit der Ball laufen kann?'},
+    {dur:1.2,pos:{a3:[5.6,5.4],b3:[7.4,7.6]},ball:'a3',z:{v:1,t:'A'},text:'Pass 1: Spieler 3 löst sich von seinem Gegenspieler und wird angespielt.'},
+    {dur:1.1,pos:{a2:[11,4.8],b2:[9.6,4.4],a1:[2.5,5.5],b1:[2.8,6.6]},ball:'a2',z:{v:2,t:'A'},text:'Pass 2: Nach dem Abspiel sofort wieder freilaufen – Spieler 1 sucht sich eine neue Lücke.'},
+    {dur:1.1,pos:{a5:[11.2,8.6],b5:[9.8,10.2],a3:[6.5,9.6]},ball:'a5',z:{v:3,t:'A'},text:'Pass 3: Der Ball läuft schneller als jeder Verteidiger.'},
+    {dur:1.0,pos:{a1:[3.4,6.8],b1:[3.0,8.4],b3:[7.6,9.4]},ball:'a1',z:{v:7,t:'A'},text:'… und so weiter: Pass 4, 5, 6, 7 …',frage:'Spieler 1 will jetzt zu 4 passen. Was kann passieren?'},
+    {dur:1.0,pos:{b4:[4.0,9.4],a4:[3.6,12.4]},ball:'b4',z:{v:0,t:'B'},text:'Abgefangen! Der Zähler springt auf 0 – jetzt zählt Team B.'},
+    {dur:1.1,pos:{b2:[9.0,6.0],a3:[7.4,7.6],a1:[4.6,8.0],a2:[10.2,4.6]},ball:'b2',z:{v:1,t:'B'},text:'Team B beginnt bei 1. Jetzt muss Team A stören.'},
+    {dur:.9,pos:{b5:[10.5,11.5],a5:[10.6,9.6]},ball:'b5',z:{v:10,t:'B'},text:'… bis 10 Pässe: Punkt für Team B! Danach bekommt das andere Team den Ball.'}]),
+   st('Stufe 2: Pass + Ecke','Nach jedem Pass berührt der Passgeber eine Ecke – erst dann ist er wieder anspielbar.',[
+    {pos:P0,ball:'a1',z:{v:0,t:'A'},text:'Stufe 2: Nach jedem Pass muss der Passgeber eine Ecke des Feldes mit der Hand berühren. Erst danach darf er wieder angespielt werden.'},
+    {dur:1.3,pos:{a3:[5.6,5.4],b3:[7.4,7.6],a1:[1.1,1.1]},ball:'a3',z:{v:1,t:'A'},marks:[[.5,.5]],text:'Pass 1 – und Spieler 1 sprintet sofort zur nächsten Ecke.'},
+    {dur:1.3,pos:{a1:[2.8,4.6],b1:[3.2,6.2],a2:[11,4.8],b2:[9.6,4.4],a3:[12.3,1.2]},ball:'a2',z:{v:2,t:'A'},marks:[[13,.5]],text:'Pass 2: Jetzt läuft 3 zur Ecke. Spieler 1 ist zurück im Spiel.',frage:'Spieler 3 ist an der Ecke. Wer ist jetzt anspielbar?'},
+    {dur:1.3,pos:{a2:[12.3,13.8],a3:[9.5,4.0],b2:[9.2,6.0]},ball:'a1',z:{v:3,t:'A'},marks:[[13,14.5]],text:'Pass 3: Die Ecke kostet Zeit – die anderen müssen sich immer wieder neu anbieten.'},
+    {dur:1.2,pos:{a1:[1.1,1.1],a2:[10.5,9],b1:[3.4,4.6]},ball:'a3',z:{v:4,t:'A'},marks:[[.5,.5]],text:'Pass 4 – und so weiter bis 10.'}])
+  ]});}
+
+/* ================= Datenmodell: prüfen & auffüllen ================= */
+const TEAMS=['A','B','C'];
+const pt=v=>Array.isArray(v)&&v.length===2&&num(v[0])&&num(v[1])?[v[0],v[1]]:null;
+const idok=v=>typeof v==='string'&&v.length>0&&v.length<=40;
+function fixStufe(st,F){
+ st.titel=str(st.titel,60)||'Stufe';st.regel=str(st.regel,600);
+ st.felder=(Array.isArray(st.felder)?st.felder:[]).filter(f=>f&&num(f.x)&&num(f.y)&&num(f.w)&&num(f.h)&&f.w>0&&f.h>0).slice(0,12).map(f=>({x:f.x,y:f.y,w:f.w,h:f.h,huetchen:f.huetchen!==false}));
+ st.material=(Array.isArray(st.material)?st.material:[]).filter(m=>m&&MAT[m.typ]&&num(m.x)&&num(m.y)).slice(0,300).map(m=>({id:idok(m.id)?m.id:'m'+rid(),typ:m.typ,x:m.x,y:m.y,rot:num(m.rot)?m.rot%360:0}));
+ const seen=new Set();
+ st.spieler=(Array.isArray(st.spieler)?st.spieler:[]).filter(p=>p&&idok(p.id)&&!seen.has(p.id)&&seen.add(p.id)).slice(0,80).map(p=>({id:p.id,team:TEAMS.includes(p.team)?p.team:'A',label:String(p.label??'').slice(0,3)}));
+ st.baelle=(Array.isArray(st.baelle)?st.baelle:[]).filter(b=>idok(b)&&!seen.has(b)&&seen.add(b)).slice(0,12);
+ st.zaehler=(Array.isArray(st.zaehler)?st.zaehler:[]).filter(c=>c&&idok(c.id)&&!seen.has(c.id)&&seen.add(c.id)).slice(0,12).map(c=>({id:c.id,name:str(c.name,20)||'Zähler',ziel:num(c.ziel)?clamp(Math.round(c.ziel),0,999):0,feld:Number.isInteger(c.feld)?c.feld:-1,auto:c.auto!==false,x:num(c.x)?c.x:F.L/2,y:num(c.y)?c.y:.5}));
+ let ph=(Array.isArray(st.phasen)?st.phasen:[]).slice(0,100);if(!ph.length)ph=[{}];
+ const ids=st.spieler.map(p=>p.id),pids=new Set(ids);let lastPos={},lastB={},lastZ={};
+ st.phasen=ph.map((f,k)=>{f=f||{};const o={dur:num(f.dur)?clamp(f.dur,.2,8):1.2,text:str(f.text,400),frage:str(f.frage,200),pos:{},b:{},z:{},marks:[]};
+  for(const id of ids){const v=pt(f.pos&&f.pos[id]);if(v)lastPos[id]=v;}
+  for(const id of ids){if(!lastPos[id])lastPos[id]=findFirst(ph,id)||[F.L/2,F.W/2];o.pos[id]=[...lastPos[id]];}
+  for(const b of st.baelle){const v=f.b&&f.b[b];if(typeof v==='string'&&pids.has(v))lastB[b]=v;else if(pt(v))lastB[b]=pt(v);
+   if(lastB[b]==null||(typeof lastB[b]==='string'&&!pids.has(lastB[b])))lastB[b]=[F.L/2,F.W/2];o.b[b]=Array.isArray(lastB[b])?[...lastB[b]]:lastB[b];}
+  for(const c of st.zaehler){const v=f.z&&f.z[c.id];if(v&&num(v.v))lastZ[c.id]={v:clamp(Math.round(v.v),0,999),t:TEAMS.includes(v.t)?v.t:'A'};if(!lastZ[c.id])lastZ[c.id]={v:0,t:'A'};o.z[c.id]={...lastZ[c.id]};}
+  o.marks=(Array.isArray(f.marks)?f.marks:[]).map(pt).filter(Boolean).slice(0,30);return o;});
+ return st;}
+function findFirst(ph,id){for(const f of ph){const v=pt(f&&f.pos&&f.pos[id]);if(v)return v;}return null;}
+function fixGame(g){const typ=FIELDS[g.feld&&g.feld.typ]?g.feld.typ:'halle1',F=FIELDS[typ];
+ const o={id:idok(g.id)?g.id:'u-'+rid(),art:g.art==='Spielzug'?'Spielzug':'Spiel',titel:str(g.titel,80)||'Ohne Titel',beschreibung:str(g.beschreibung,3000),
+  feld:{typ,linien:(Array.isArray(g.feld&&g.feld.linien)?g.feld.linien:[]).filter(x=>LINECOL[x]),vorhang:(Array.isArray(g.feld&&g.feld.vorhang)?g.feld.vorhang:[]).filter(n=>Number.isInteger(n)&&F.curt&&n<F.curt.length)},
+  ansicht:str(g.ansicht,20)||'ganz',stufen:(Array.isArray(g.stufen)?g.stufen:[]).slice(0,12).map(st=>fixStufe(st||{},F))};
+ if(!o.stufen.length)o.stufen=[fixStufe({titel:'Stufe 1'},F)];return o;}
+function importAny(d){if(Array.isArray(d))return d.map(importAny).flat();if(!d||typeof d!=='object')return[];
+ if(Array.isArray(d.sammlung))return importAny(d.sammlung);
+ if(Array.isArray(d.stufen))return[fixGame({...d,id:'u-'+rid()})];
+ if(Array.isArray(d.phases)&&Array.isArray(d.players)&&FIELDS[d.sport])return[convV1(d.sport,'ganz',{title:d.title||'Spielzug',players:d.players,phases:d.phases},'u-'+rid())];
+ return[];}
+
+/* ================= Bibliothek ================= */
+const BUILTIN=[parteiball(),...V1.map(([sp,view,p],i)=>convV1(sp,view,p,'b-z'+i))];
+let EMBED=[];try{EMBED=importAny(JSON.parse($('#sammlung').textContent||'[]')).map((g,i)=>({...g,id:'e-'+i}));}catch(e){}
+let USER=[];let lastId=null;
+try{const d=JSON.parse(localStorage.getItem('taktiktafel2')||'null');if(d&&Array.isArray(d.games)){USER=d.games.map(g=>fixGame(g)).filter(g=>g.id.startsWith('u-'));lastId=d.last||null;}}catch(e){}
+let saveT=0;function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('taktiktafel2',JSON.stringify({games:USER,last:game&&game.id}))}catch(e){}},300);}
+const allGames=()=>[...USER,...EMBED,...BUILTIN];
+const isUser=g=>USER.includes(g);
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600);}
+
+/* ================= Zustand ================= */
+let game=null,si=0,mode='show',N=null,t=0,playing=false,stopOnce=false,speed=1,focus=null,view='ganz';
+const opts={stop:true,paths:'phase',lanes:false,prog:false};
+let penOn=false,strokes=[],curStroke=null;
+let pi=0,tool='move',matType='huetchen',sel=null,drag=null,passFrom=null,hist=[];
+const ST=()=>game.stufen[si];
+const F=()=>FIELDS[game.feld.typ];
+
+/* ================= Ansicht / Maßstab ================= */
+function viewList(){const Fd=F(),out=[['ganz','Ganze Fläche'],['links','Linke Hälfte'],['rechts','Rechte Hälfte']];
+ if(Fd.curt&&Fd.curt.length)for(let i=0;i<=Fd.curt.length;i++)out.push(['teil'+i,'Hallenteil '+(i+1)]);
+ ST().felder.forEach((f,i)=>out.push(['feld'+i,'Spielfeld '+(i+1)]));return out;}
+function viewRect(){const Fd=F(),L=Fd.L,W=Fd.W,v=view,M=Fd.halle?1.3:2;
+ if(v==='links')return[-M,-M,L/2+M+1,W+2*M];if(v==='rechts')return[L/2-1,-M,L/2+M+1,W+2*M];
+ if(v.startsWith('teil')&&Fd.curt){const b=[0,...Fd.curt,L],i=+v.slice(4);if(i<b.length-1)return[b[i]-1,-M,b[i+1]-b[i]+2,W+2*M];}
+ if(v.startsWith('feld')){const f=ST().felder[+v.slice(4)];if(f)return[f.x-1.6,f.y-1.6,f.w+3.2,f.h+3.2];}
+ return[-M,-M,L+2*M,W+2*M];}
+function resize(){if(!game)return;const [vx,vy,vw,vh]=viewRect();if(!document.body.classList.contains('big'))fig.style.aspectRatio=`${vw}/${vh}`;
+ const r=fig.getBoundingClientRect();cw=r.width;ch=r.height;dpr=window.devicePixelRatio||1;cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
+ s=Math.min(cw/vw,ch/vh);ox=(cw-vw*s)/2-vx*s;oy=(ch-vh*s)/2-vy*s;R=clamp(s*.5,11,26);}
+const ro=new ResizeObserver(()=>resize());ro.observe(fig);
+const toPx=(x,y)=>[ox+x*s,oy+y*s];
+const toM=(px,py)=>[(px-ox)/s,(py-oy)/s];
+
+/* ================= Animation: Normalisieren ================= */
+const ease=u=>u*u*(3-2*u);
+const cr=(a,b,c,d,u)=>.5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);
+function norm(st){const n=st.phasen.length,ids=st.spieler.map(p=>p.id),P={},team={},B={},Z={};
+ st.spieler.forEach(p=>team[p.id]=p.team);ids.forEach(id=>P[id]=st.phasen.map(f=>f.pos[id]));
+ st.baelle.forEach(b=>B[b]=st.phasen.map(f=>f.b[b]));st.zaehler.forEach(c=>Z[c.id]=st.phasen.map(f=>f.z[c.id]));
+ const T=[0];for(let k=1;k<n;k++)T.push(T[k-1]+st.phasen[k].dur);
+ return{st,n,ids,P,team,B,Z,T,total:T[n-1],marks:st.phasen.map(f=>f.marks),text:st.phasen.map(f=>f.text),frage:st.phasen.map(f=>f.frage)};}
+function seg(tt){const n=N.n,T=N.T;if(n<2||tt>=N.total)return{k:n-1,u:0};let k=0;while(k<n-2&&T[k+1]<=tt)k++;const d=T[k+1]-T[k];return{k,u:d>0?Math.max(0,(tt-T[k])/d):0};}
+function pAt(id,k,u){const a=N.P[id];if(k>=N.n-1||u<=0)return a[k];const p1=a[k],p2=a[k+1];
+ if(Math.abs(p1[0]-p2[0])+Math.abs(p1[1]-p2[1])<1e-6)return p1;const p0=a[k-1]||p1,p3=a[k+2]||p2,e=ease(u);
+ return[cr(p0[0],p1[0],p2[0],p3[0],e),cr(p0[1],p1[1],p2[1],p3[1],e)];}
+const posT=(id,tt)=>{const q=seg(tt);return pAt(id,q.k,q.u);};
+const isId=v=>typeof v==='string'&&!!N.P[v];
+const same=(a,b)=>a===b||(Array.isArray(a)&&Array.isArray(b)&&a[0]===b[0]&&a[1]===b[1]);
+function ballSt(bid,k,u,pos){const arr=N.B[bid],a=arr[k],b=k<N.n-1?arr[k+1]:a;
+ if(u<=0||k>=N.n-1||same(a,b))return isId(a)?{m:pos[a],h:1,lift:0,hold:a}:{m:a,h:0,lift:0};
+ const s0=isId(a)?pAt(a,k,0):a,s1=isId(b)?pAt(b,k,1):b;
+ return{m:[s0[0]+(s1[0]-s0[0])*u,s0[1]+(s1[1]-s0[1])*u],h:(isId(a)?1-u:0)+(isId(b)?u:0),lift:Math.sin(PI*u)};}
+
+/* ================= Zeichnen ================= */
+function arrowHead(x1,y1,x2,y2,col,sz){const a=Math.atan2(y2-y1,x2-x1);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x2,y2);
+ ctx.lineTo(x2-sz*Math.cos(a-.42),y2-sz*Math.sin(a-.42));ctx.lineTo(x2-sz*Math.cos(a+.42),y2-sz*Math.sin(a+.42));ctx.closePath();ctx.fill();}
+function polyArrow(pts,col,dash,w,head){if(pts.length<2)return;ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(dash);
+ ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();ctx.restore();
+ if(head){let j=pts.length-2;const e=pts[pts.length-1];while(j>0&&Math.hypot(pts[j][0]-e[0],pts[j][1]-e[1])<8)j--;arrowHead(pts[j][0],pts[j][1],e[0],e[1],col,Math.max(9,R*.7));}}
+function drawPlayer(p,x,y,o={}){const r=R;ctx.globalAlpha=o.alpha??1;
+ ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x+r*.18,y+r*.34,r*1.05,r*.8,0,0,TAU);ctx.fill();
+ if(o.ring){ctx.lineWidth=4;ctx.strokeStyle='#ffd21f';ctx.beginPath();ctx.arc(x,y,r*1.6,0,TAU);ctx.stroke();ctx.lineWidth=1.3;ctx.strokeStyle='#14161a';ctx.beginPath();ctx.arc(x,y,r*1.6+2.6,0,TAU);ctx.stroke();}
+ let tc;ctx.lineWidth=2;ctx.lineJoin='round';
+ if(p.team==='A'){ctx.fillStyle='#16181d';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();tc='#fff';}
+ else if(p.team==='B'){const k=r*1.32;ctx.beginPath();ctx.moveTo(x,y-k);ctx.lineTo(x+k*.866,y+k*.5);ctx.lineTo(x-k*.866,y+k*.5);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#16181d';ctx.stroke();tc='#16181d';}
+ else{const k=r*.9;ctx.fillStyle='#ffd21f';ctx.fillRect(x-k,y-k,2*k,2*k);ctx.strokeStyle='#16181d';ctx.strokeRect(x-k,y-k,2*k,2*k);tc='#16181d';}
+ const L=String(p.label||'');ctx.fillStyle=tc;ctx.font=`700 ${L.length>2?r*.72:L.length>1?r*.9:r*1.05}px "Barlow Condensed",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L,x,y+(p.team==='B'?r*.2:r*.06));
+ if(o.sel){ctx.setLineDash([5,4]);ctx.lineWidth=2.5;ctx.strokeStyle='#ffd21f';ctx.beginPath();ctx.arc(x,y,r*1.65,0,TAU);ctx.stroke();ctx.setLineDash([]);}
+ ctx.globalAlpha=1;}
+function drawBall(x,y,lift,sel){const r=Math.max(5,R*.48)*(1+.45*lift),sh=2+lift*R*.9;
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+sh,y+sh,r*.9,r*.7,0,0,TAU);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#111';ctx.stroke();
+ ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(x-r*.95,y,r*.8,-.95,.95);ctx.stroke();ctx.beginPath();ctx.arc(x+r*.95,y,r*.8,PI-.95,PI+.95);ctx.stroke();
+ if(sel){ctx.setLineDash([4,3]);ctx.lineWidth=2.5;ctx.strokeStyle='#ffd21f';ctx.beginPath();ctx.arc(x,y,r+6,0,TAU);ctx.stroke();ctx.setLineDash([]);}}
+function teamIcon(t,x,y,r){ctx.lineWidth=2;if(t==='A'){ctx.fillStyle='#16181d';ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.stroke();}
+ else if(t==='B'){const k=r*1.25;ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x,y-k);ctx.lineTo(x+k*.866,y+k*.5);ctx.lineTo(x-k*.866,y+k*.5);ctx.closePath();ctx.fill();}
+ else{ctx.fillStyle='#ffd21f';ctx.fillRect(x-r*.85,y-r*.85,r*1.7,r*1.7);}}
+let ctrBoxes={};
+function drawCounter(c,val,pop,sel){const [x,y]=toPx(c.x,c.y),H=clamp(R*2.2,32,64),done=c.ziel&&val.v>=c.ziel;
+ const txt=c.ziel?`${val.v} / ${c.ziel}`:String(val.v);ctx.font=`700 ${H*.6}px "Barlow Condensed",sans-serif`;const tw=ctx.measureText(txt).width;
+ ctx.font=`600 ${H*.27}px Barlow,sans-serif`;const lw2=ctx.measureText(c.name).width;const W=H*.95+Math.max(tw,lw2)+H*.35;
+ ctx.save();ctx.translate(x,y);const sc=1+pop*.22;ctx.scale(sc,sc);
+ ctx.fillStyle='rgba(0,0,0,.3)';rr(-W/2+3,-H/2+3,W,H,H*.22);ctx.fill();
+ ctx.fillStyle=done?'#ffd21f':'rgba(18,20,24,.94)';rr(-W/2,-H/2,W,H,H*.22);ctx.fill();if(sel){ctx.setLineDash([5,4]);ctx.lineWidth=2.5;ctx.strokeStyle='#ffd21f';ctx.stroke();ctx.setLineDash([]);}
+ ctx.fillStyle=done?'rgba(0,0,0,.18)':'rgba(255,255,255,.1)';ctx.beginPath();ctx.arc(-W/2+H*.5,0,H*.36,0,TAU);ctx.fill();
+ teamIcon(val.t,-W/2+H*.5,0,H*.22);
+ ctx.fillStyle=done?'#14161a':'#fff';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font=`600 ${H*.27}px Barlow,sans-serif`;ctx.globalAlpha=.8;ctx.fillText(c.name,-W/2+H*.95,-H*.12);ctx.globalAlpha=1;
+ ctx.font=`700 ${H*.6}px "Barlow Condensed",sans-serif`;ctx.fillText(txt,-W/2+H*.95,H*.36);ctx.restore();
+ ctrBoxes[c.id]=[x-W/2,y-H/2,W,H];}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawFields(st,selIdx){st.felder.forEach((f,i)=>{const [x,y]=toPx(f.x,f.y),w=f.w*s,h=f.h*s;ctx.save();
+ ctx.strokeStyle='rgba(255,138,31,.95)';ctx.lineWidth=Math.max(2.5,s*.07);ctx.strokeRect(x,y,w,h);
+ if(selIdx===i){ctx.setLineDash([6,5]);ctx.strokeStyle='#ffd21f';ctx.lineWidth=3;ctx.strokeRect(x-5,y-5,w+10,h+10);}ctx.restore();
+ if(f.huetchen)[[f.x,f.y],[f.x+f.w,f.y],[f.x,f.y+f.h],[f.x+f.w,f.y+f.h]].forEach(p=>drawConePx(...toPx(...p)));
+ if(st.felder.length>1){ctx.font=`700 ${clamp(R*.85,12,22)}px "Barlow Condensed",sans-serif`;ctx.fillStyle='rgba(255,255,255,.8)';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText('Feld '+(i+1),x+R*.9,y+h-R*.5);}});}
+function drawMarks(list){const ph=(performance.now()%1100)/1100;for(const m of list){const [x,y]=toPx(...m);
+ ctx.save();ctx.fillStyle='rgba(255,210,31,.35)';ctx.beginPath();ctx.arc(x,y,R*1.25,0,TAU);ctx.fill();
+ ctx.strokeStyle='#ffd21f';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,R*1.25,0,TAU);ctx.stroke();
+ ctx.globalAlpha=1-ph;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,R*(1.3+ph*1.4),0,TAU);ctx.stroke();ctx.restore();}}
+function segDist(a,b,p){const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1e-9;const t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2;return{t,d:Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1])};}
+function drawLanes(pos,holder,team){const h=pos[holder],tm=team[holder],thr=.85;
+ for(const id in pos){if(id===holder||team[id]!==tm)continue;const q=pos[id];if(Math.hypot(q[0]-h[0],q[1]-h[1])>14)continue;let blk=null;
+  for(const o in pos){if(team[o]===tm)continue;const d=segDist(h,q,pos[o]);if(d.t>.06&&d.t<.96&&d.d<thr){blk=pos[o];break;}}
+  const [x1,y1]=toPx(...h),[x2,y2]=toPx(...q);ctx.save();ctx.lineCap='round';
+  if(blk){ctx.strokeStyle='#ff3b5c';ctx.lineWidth=2.5;ctx.setLineDash([6,5]);line(ctx,x1,y1,x2,y2);ctx.setLineDash([]);const [bx,by]=toPx(...blk),k=R*.5;
+   ctx.lineWidth=3.5;line(ctx,bx-k,by-k-R*1.7,bx+k,by+k-R*1.7);line(ctx,bx-k,by+k-R*1.7,bx+k,by-k-R*1.7);}
+  else{ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=3;line(ctx,x1,y1,x2,y2);}ctx.restore();}}
+const teamCol=t=>t==='A'?'rgba(22,24,29,.85)':t==='B'?'rgba(255,255,255,.92)':'rgba(255,210,31,.95)';
+function drawPaths(ta,tb,only){if(tb-ta<=1e-6)return;const steps=Math.max(2,Math.ceil((tb-ta)*24));
+ for(const id of N.ids){if(only&&id!==only)continue;const pts=[];let mv=0;
+  for(let j=0;j<=steps;j++){const p=toPx(...posT(id,ta+(tb-ta)*j/steps));if(pts.length)mv+=Math.hypot(p[0]-pts[pts.length-1][0],p[1]-pts[pts.length-1][1]);pts.push(p);}
+  if(mv<s*.4)continue;polyArrow(pts,teamCol(N.team[id]),[7,5],2.4,true);}
+ if(only)return;
+ for(const bid of N.st.baelle)for(let k=0;k<N.n-1;k++){if(N.T[k]>=tb)break;if(N.T[k+1]<=ta+1e-6)continue;if(same(N.B[bid][k],N.B[bid][k+1]))continue;
+  const um=Math.min(1,(tb-N.T[k])/(N.T[k+1]-N.T[k])),pts=[];
+  for(let j=0;j<=16;j++){const u=um*j/16,pos={};N.ids.forEach(id=>pos[id]=pAt(id,k,u));const b=ballSt(bid,k,u,pos);const p=toPx(...b.m);p[0]+=R*.8*b.h;p[1]-=R*.8*b.h;pts.push(p);}
+  polyArrow(pts,'#ffd21f',[2,6],3,um>=1);}}
+
+function render(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=F().floor||'#262b33';ctx.fillRect(0,0,cw,ch);
+ ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);drawGround(ctx,1/s,game);ctx.restore();ctrBoxes={};
+ mode==='show'?renderShow():renderEdit();}
+function renderShow(){const st=N.st,{k,u}=seg(t),pos={};N.ids.forEach(id=>pos[id]=pAt(id,k,u));curPos=pos;
+ drawFields(st,-1);st.material.forEach(m=>drawMat(m,false));
+ const tEnd=opts.prog?t:N.total;
+ if(opts.paths==='alle')drawPaths(0,tEnd);else if(opts.paths==='phase'&&N.n>1){const kk=k>=N.n-1?N.n-2:k;drawPaths(N.T[kk],opts.prog&&k<N.n-1?t:N.T[kk+1]);}
+ if(focus)drawPaths(0,tEnd,focus);
+ drawMarks(u<=0?N.marks[k]:N.marks[k+1]||[]);
+ const balls=st.baelle.map(b=>ballSt(b,k,u,pos));
+ if(opts.lanes)balls.forEach(b=>{if(b.hold)drawLanes(pos,b.hold,N.team);});
+ const order=[...st.spieler].sort((a,c)=>(a.id===focus)-(c.id===focus));
+ for(const p of order){const [x,y]=toPx(...pos[p.id]);drawPlayer(p,x,y,{alpha:focus&&focus!==p.id?.4:1,ring:focus===p.id});}
+ balls.forEach(b=>{const [bx,by]=toPx(...b.m);drawBall(bx+R*.8*b.h,by-R*.8*b.h,b.lift);});
+ const zi=(u>=.9&&k<N.n-1)?k+1:k;
+ st.zaehler.forEach(c=>{const v=N.Z[c.id][zi];const prev=N.Z[c.id][Math.max(0,zi-1)];const changed=zi>0&&(prev.v!==v.v||prev.t!==v.t);
+  drawCounter(c,v,changed&&u>=.9?Math.sin(Math.min(1,(u-.9)*10)*PI):0,false);});
+ strokes.forEach(drawStroke);if(curStroke)drawStroke(curStroke);}
+function drawStroke(pts){if(pts.length<2)return;ctx.save();ctx.strokeStyle='#ff3b5c';ctx.lineWidth=Math.max(4,R*.3);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+ pts.forEach((p,i)=>{const [x,y]=toPx(...p);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();ctx.restore();}
+let curPos={};
+function ballPxEdit(ph){const st=ST(),out={},cnt={};for(const b of st.baelle){const v=ph.b[b];
+ if(typeof v==='string'&&ph.pos[v]){const n=cnt[v]=(cnt[v]||0)+1;const [x,y]=toPx(...ph.pos[v]);out[b]=[x+R*.8+(n-1)*R*.55,y-R*.8];}else out[b]=toPx(...(v||[0,0]));}return out;}
+/* ================= UI-Zustand ================= */
+let screen='home',tab='spiel',abTool='move',armed=null;
+const curTool=()=>mode!=='edit'?null:tab==='feld'?'feld':tab==='auf'?(armed?'mat':'move'):tab==='ablauf'?abTool:'none';
+
+/* ================= Bearbeiten: Zeichnen ================= */
+function renderEdit(){const st=ST(),ph=st.phasen[pi],prev=(tab==='ablauf'&&pi>0)?st.phasen[pi-1]:null,dim=tab==='feld'?.35:1;
+ drawFields(st,sel&&sel.k==='feld'?sel.i:-1);st.material.forEach(m=>drawMat(m,sel&&sel.k==='mat'&&sel.id===m.id));
+ if(prev){st.spieler.forEach(p=>{const a=prev.pos[p.id],b=ph.pos[p.id];if(!a||Math.hypot(a[0]-b[0],a[1]-b[1])<.2)return;
+   const [x1,y1]=toPx(...a),[x2,y2]=toPx(...b);drawPlayer(p,x1,y1,{alpha:.3});polyArrow([[x1,y1],[x2,y2]],teamCol(p.team),[7,5],2.4,true);});
+  st.baelle.forEach(bid=>{const a=prev.b[bid],b=ph.b[bid];if(same(a,b))return;const pa=typeof a==='string'?prev.pos[a]:a,pb=typeof b==='string'?ph.pos[b]:b;if(!pa||!pb)return;polyArrow([toPx(...pa),toPx(...pb)],'#ffd21f',[2,6],3,true);});}
+ if(tab==='ablauf')drawMarks(ph.marks);
+ st.spieler.forEach(p=>{const [x,y]=toPx(...ph.pos[p.id]);drawPlayer(p,x,y,{alpha:dim,sel:sel&&sel.k==='pl'&&sel.id===p.id,ring:passFrom===p.id});});
+ const bp=ballPxEdit(ph);ctx.globalAlpha=dim;st.baelle.forEach(b=>drawBall(bp[b][0],bp[b][1],drag&&drag.k==='ball'&&drag.id===b?.5:0,sel&&sel.k==='ball'&&sel.id===b));ctx.globalAlpha=1;
+ st.zaehler.forEach(c=>drawCounter(c,ph.z[c.id],0,sel&&sel.k==='ctr'&&sel.id===c.id));
+ if(drag&&drag.k==='newfeld'){const [x1,y1]=toPx(...drag.a),[x2,y2]=toPx(...drag.b);ctx.save();ctx.setLineDash([8,6]);ctx.strokeStyle='#ff8a1f';ctx.lineWidth=3;ctx.strokeRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));ctx.restore();}}
+
+/* ================= Bildschirme ================= */
+function setHead(){document.documentElement.style.setProperty('--head',game&&screen==='work'?F().head:'#23463d');}
+function showHome(){if(document.body.classList.contains('big'))setBig(false);screen='home';playing=false;
+ $('#home').hidden=false;$('#work').hidden=true;$('#modeSeg').hidden=true;$('#bBig').hidden=true;$('#bHome').hidden=true;$('#gTitle').textContent='';setHead();buildHome();window.scrollTo(0,0);}
+function openGame(g,m){game=g;si=0;pi=0;sel=null;passFrom=null;hist=[];armed=null;focus=null;view=game.ansicht||'ganz';
+ screen='work';$('#home').hidden=true;$('#work').hidden=false;$('#modeSeg').hidden=false;$('#bHome').hidden=false;persist();setMode(m||'show',true);window.scrollTo(0,0);}
+$('#bHome').onclick=showHome;
+
+/* ================= Modus ================= */
+function setMode(m,fresh){if(m==='edit'&&!isUser(game)){const c=deep(game);c.id='u-'+rid();USER.unshift(c);game=c;persist();toast('Als eigenes Spiel gespeichert – das Beispiel bleibt unverändert.');}
+ if(m==='edit'&&document.body.classList.contains('big'))setBig(false);
+ mode=m;[...$('#modeSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ $('#pShow').hidden=m!=='show';$('#pEdit').hidden=m!=='edit';$('#showBar').hidden=m!=='show';$('#bBig').hidden=m!=='show';
+ fig.classList.toggle('edit',m==='edit');playing=false;passFrom=null;sel=null;armed=null;penOff();
+ $('#gTitle').textContent=game.titel;setHead();
+ if(m==='edit'){if(fresh)tab='spiel';setTab(tab);}else{loadStufe();}}
+$('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==mode)setMode(b.dataset.m);};
+function loadStufe(){si=clamp(si,0,game.stufen.length-1);N=norm(ST());t=0;playing=false;stopOnce=false;focus=null;strokes=[];
+ pi=clamp(pi,0,ST().phasen.length-1);if(!viewList().some(v=>v[0]===view))view='ganz';
+ $('#scrub').max=N.total||1;lastCap='';refreshStage();if(mode==='edit')refreshPane();resize();}
+
+/* ================= Bühne (Feld + Leisten) ================= */
+function refreshStage(){buildStufen();buildViewSel();buildDots();if(mode==='show')buildRegel();else{refreshEditBar();refreshHint();refreshSel();}}
+function buildStufen(){const box=$('#stufen'),ed=mode==='edit';box.innerHTML='';
+ game.stufen.forEach((st,i)=>{const b=document.createElement('button');b.textContent=st.titel;b.className=i===si?'on':'';b.onclick=()=>{if(i===si)return;si=i;pi=0;sel=null;passFrom=null;loadStufe();};box.appendChild(b);});
+ if(ed){const a=document.createElement('button');a.className='add';a.textContent='+ Stufe';a.dataset.tip='Neue Stufe anlegen (z. B. schwierigere Regel) – übernimmt Feld und Startaufstellung der aktuellen';a.onclick=addStufe;box.appendChild(a);}
+ box.hidden=!ed&&game.stufen.length<2;}
+function buildViewSel(){const sl=$('#vSel'),L=viewList();sl.innerHTML=L.map(([v,l])=>`<option value="${v}">Ansicht: ${esc(l)}</option>`).join('');sl.value=view;}
+$('#vSel').onchange=e=>{view=e.target.value;if(mode==='edit'){game.ansicht=view;persist();}resize();};
+function buildDots(){const d=$('#dots'),bar=$('#phaseBar');d.innerHTML='';
+ if(mode==='edit'){bar.hidden=tab!=='ablauf';$('#editBar').hidden=tab!=='ablauf';if(tab!=='ablauf')return;const L=ST().phasen;
+  L.forEach((f,i)=>{const b=document.createElement('button');b.textContent=i+1;b.className=i===pi?'on':'';b.dataset.tip=`Phase ${i+1} bearbeiten`+(f.text?` – „${f.text.slice(0,60)}“`:i?'':' (Startaufstellung)');b.onclick=()=>{pi=i;sel=null;passFrom=null;refreshStage();refreshPane();};d.appendChild(b);});
+  const a=document.createElement('button');a.className='addph';a.textContent='+ Phase';a.dataset.tip='Neue Phase hinter der aktuellen anlegen – übernimmt die aktuelle Aufstellung, dann nur verschieben, wer sich bewegt';a.onclick=()=>{pushHist();addPhase();changed();$('#ePhText').focus();};d.appendChild(a);
+  $('#capN').textContent=pi===0?`Phase 1 von ${L.length} · Startaufstellung`:`Phase ${pi+1} von ${L.length}`;return;}
+ bar.hidden=N.n<2;for(let i=0;i<N.n;i++){const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Phase '+(i+1));b.dataset.tip=`Zu Phase ${i+1} springen`+(N.text[i]?` – „${N.text[i].slice(0,60)}“`:'');b.onclick=()=>{t=N.T[i];playing=false;};d.appendChild(b);}}
+function buildRegel(){$('#rTitle').textContent=game.titel;$('#rDesc').textContent=game.beschreibung;$('#rDesc').hidden=!game.beschreibung;$('#rEmpty').hidden=!!game.beschreibung||!isUser(game);
+ const st=ST();$('#rSt').hidden=!(st.regel||game.stufen.length>1);$('#rStName').textContent=st.titel;$('#rStRule').textContent=st.regel;}
+
+/* ================= Vorführen ================= */
+let lastCap='';
+function uiCap(){const {k,u}=seg(t),at=u<=0,idx=at?k:k+1,showQ=opts.prog&&at&&!playing&&k<N.n-1;
+ const key=idx+'|'+showQ+'|'+playing+'|'+(t>=N.total)+'|'+si;if(key===lastCap)return;lastCap=key;
+ $('#capN').textContent=N.n<2?'':idx===0?'Ausgangslage':`Phase ${idx+1} von ${N.n}`;$('#capT').textContent=N.text[idx]||'';
+ const q=$('#capQ');q.hidden=!showQ;if(showQ)q.textContent=N.frage[k]||'Was passiert als Nächstes? Erst überlegen, dann weiterspielen.';
+ [...$('#dots').children].forEach((b,i)=>b.classList.toggle('on',i===idx));
+ $('#play').textContent=playing?'❚❚ Pause':(t>=N.total&&N.n>1?'↺ Nochmal':'▶︎ Start');['play','next','prev','scrub'].forEach(id=>$('#'+id).disabled=N.n<2);}
+function toggle(){if(N.n<2)return;if(!playing&&t>=N.total)t=0;playing=!playing;stopOnce=false;}
+function next(){if(t>=N.total)return;playing=true;stopOnce=true;}
+function prev(){playing=false;let j=0;for(let i=0;i<N.n;i++)if(N.T[i]<t-1e-6)j=i;t=N.T[j];}
+$('#play').onclick=toggle;$('#next').onclick=next;$('#prev').onclick=prev;
+$('#scrub').oninput=e=>{t=+e.target.value;playing=false;};
+$('#speed').onchange=e=>speed=+e.target.value;
+[['oStop','stop'],['oLanes','lanes'],['oProg','prog']].forEach(([id,k])=>{$('#'+id).onchange=e=>{opts[k]=e.target.checked;lastCap='';};});
+$('#oPaths').onchange=e=>{opts.paths=e.target.value;};
+function penOff(){penOn=false;$('#pen').classList.remove('on');fig.classList.remove('pen');strokes=[];$('#penClr').hidden=true;}
+$('#pen').onclick=()=>{penOn=!penOn;$('#pen').classList.toggle('on',penOn);fig.classList.toggle('pen',penOn);$('#penClr').hidden=!penOn&&!strokes.length;};
+$('#penClr').onclick=()=>{strokes=[];if(!penOn)$('#penClr').hidden=true;};
+
+/* ================= Großbild ================= */
+function setBig(on){document.body.classList.toggle('big',on);if(!on)document.body.classList.remove('regel');
+ try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});}catch(e){}
+ fig.style.aspectRatio='';setTimeout(resize,60);}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('big'))setBig(false);});
+$('#bBig').onclick=()=>setBig(true);$('#exitBig').onclick=()=>setBig(false);
+$('#regelBtn').onclick=()=>{document.body.classList.toggle('regel');setTimeout(resize,30);};
+
+/* ================= Bearbeiten: Reiter ================= */
+function setTab(tb){tab=tb;armed=null;passFrom=null;sel=null;if(tb!=='ablauf')pi=0;
+ [...$('#eTabs').children].forEach(b=>b.classList.toggle('on',b.dataset.tab===tb));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==tb);
+ refreshStage();refreshPane();resize();}
+$('#eTabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab);};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setTab(b.dataset.go);$('#side').scrollIntoView({block:'nearest'});});
+function pushHist(){hist.push(JSON.stringify(game));if(hist.length>80)hist.shift();$('#undo').disabled=false;}
+function changed(){persist();refreshStage();refreshPane();}
+function undo(){if(!hist.length)return;const g=JSON.parse(hist.pop());const i=USER.findIndex(x=>x.id===g.id);if(i>=0)USER[i]=g;game=g;si=clamp(si,0,g.stufen.length-1);pi=clamp(pi,0,ST().phasen.length-1);sel=null;passFrom=null;$('#gTitle').textContent=game.titel;setHead();changed();resize();}
+$('#undo').onclick=undo;
+const val=(id,v)=>{const el=$('#'+id);if(document.activeElement!==el)el.value=v;};
+function refreshPane(){if(mode!=='edit')return;const st=ST(),Fd=F();$('#undo').disabled=!hist.length;
+ if(tab==='spiel'){val('eTitle',game.titel);val('eDesc',game.beschreibung);$('#eStLbl').textContent=game.stufen.length>1?`Name der Stufe (aktuell: ${si+1} von ${game.stufen.length})`:'Name der Stufe';val('eStName',st.titel);val('eStRule',st.regel);$('#eStDel').hidden=game.stufen.length<2;}
+ else if(tab==='feld'){$('#eFeld').value=game.feld.typ;$('#eHalle').hidden=!Fd.halle;
+  $('#eLinien').innerHTML=Object.keys(LINECOL).filter(k=>Fd.sets&&Fd.sets[k]).map(k=>`<button data-l="${k}" class="${game.feld.linien.includes(k)?'on':''}"><i style="background:${LINECOL[k]}"></i>${LINENAME[k]}</button>`).join('');
+  $('#eVorhWrap').hidden=!(Fd.curt&&Fd.curt.length);$('#eVorh').innerHTML=(Fd.curt||[]).map((x,i)=>`<button data-v="${i}" class="${game.feld.vorhang.includes(i)?'on':''}">Vorhang ${i+1}</button>`).join('');
+  const sp=[['0','Keine'],['1','1 Feld'],['2','2 Felder'],['3','3 Felder'],['4','4 Felder']];if(Fd.curt&&Fd.curt.length)sp.push(['t','Je Hallenteil']);
+  const n=st.felder.length;$('#eSplit').innerHTML=sp.map(([k,l])=>`<button data-s="${k}" class="${(k==='0'&&!n)||(k===String(n)&&n)?'on':''}">${l}</button>`).join('');}
+ else if(tab==='auf'){const many=st.phasen.length>1;$('#eAuto').textContent=many?'Neu aufstellen (löscht den Ablauf dieser Stufe)':'Spieler aufstellen';
+  $('#eAutoHint').textContent=st.felder.length>1?`Wird auf allen ${st.felder.length} Spielfeldern aufgestellt. Danach auf dem Feld zurechtschieben.`:'Danach einfach auf dem Feld zurechtschieben.';
+  $('#eMat').innerHTML=Object.entries(MAT).map(([k,d])=>`<button data-m="${k}" class="${armed===k?'on':''}">${d.name}</button>`).join('');}
+ else if(tab==='ablauf'){[...$('#abTools').children].forEach(b=>b.classList.toggle('on',b.dataset.t===abTool));
+  const help={move:'Wähle unten eine Phase, dann zieh die Spieler und Bälle an ihre neue Position. Der Pfeil zeigt die Bewegung seit der letzten Phase. „+ Phase“ übernimmt die aktuelle Aufstellung.',
+   pass:'Erst den Ballbesitzer, dann den Empfänger anklicken – daraus wird automatisch eine neue Phase. Zähler zählen mit: Pass im Team +1, Ball zum Gegner = 0 und Teamwechsel.',
+   mark:'Ecke, Hütchen oder eine Stelle anklicken: Sie leuchtet in dieser Phase auf (z. B. „Ecke berühren“). Nochmal anklicken entfernt die Markierung.'};
+  $('#abHelp').textContent=help[abTool];buildCtrEdit();}}
+function refreshEditBar(){if(tab!=='ablauf')return;const st=ST(),f=st.phasen[pi];val('ePhText',f.text);val('ePhQ',f.frage);$('#ePhDur').value=f.dur;$('#ePhDur').disabled=pi===0;$('.dur').dataset.tip=pi===0?'Die Startaufstellung hat keine Dauer':'Wie viele Sekunden die Bewegung in diese Phase dauert';
+ $('#ePhDel').disabled=st.phasen.length<2;$('#ePhLeft').disabled=pi<1;$('#ePhRight').disabled=pi>=st.phasen.length-1;
+ $('#ePhText').placeholder=pi===0?'Ausgangslage beschreiben – z. B. „Team A hat den Ball. Ziel: 10 Pässe.“':'Was passiert in dieser Phase? Dieser Text erscheint beim Vorführen unter dem Feld.';}
+function refreshHint(){const h=$('#ehint');if(mode!=='edit'){h.hidden=true;return;}h.hidden=false;
+ const txt={spiel:'Vorschau der Startaufstellung',feld:'Auf freier Fläche ziehen = neues Spielfeld · Rand antippen = auswählen',auf:armed?`Aufs Feld tippen, um ${MAT[armed].name} zu setzen`:'Startaufstellung: alles lässt sich verschieben',
+  ablauf:abTool==='pass'?(passFrom?'Jetzt den Empfänger anklicken':'Ballbesitzer anklicken'):abTool==='mark'?'Ecke oder Hütchen anklicken':'Spieler und Bälle an die neue Position ziehen'}[tab];
+ h.textContent=txt;}
+function buildCtrEdit(){const st=ST(),ph=st.phasen[pi];if(!st.zaehler.length){$('#eCtr').innerHTML='';return;}
+ $('#eCtr').innerHTML='<span class="lbl">Zähler in dieser Phase</span>'+st.zaehler.map(c=>{const v=ph.z[c.id],nm=c.feld>=0?`${c.name} · Feld ${c.feld+1}`:c.name;
+ return`<div class="ctr"><div><small>${esc(nm)}</small><br><strong>${v.v}${c.ziel?' / '+c.ziel:''}</strong> <small>Team ${v.t}</small></div><div class="row"><button class="btn sm" data-c="${esc(c.id)}" data-a="-" aria-label="minus 1">−1</button><button class="btn sm" data-c="${esc(c.id)}" data-a="+" aria-label="plus 1">+1</button><button class="btn sm" data-c="${esc(c.id)}" data-a="0">0</button><button class="btn sm" data-c="${esc(c.id)}" data-a="t">Team</button></div></div>`;}).join('');}
+$('#eCtr').onclick=e=>{const b=e.target.closest('button');if(!b)return;const z=ST().phasen[pi].z[b.dataset.c];if(!z)return;pushHist();const a=b.dataset.a;
+ if(a==='+')z.v=Math.min(999,z.v+1);else if(a==='-')z.v=Math.max(0,z.v-1);else if(a==='0')z.v=0;else z.t=TEAMS[(TEAMS.indexOf(z.t)+1)%3];changed();};
+$('#abTools').onclick=e=>{const b=e.target.closest('button');if(!b)return;abTool=b.dataset.t;passFrom=null;refreshPane();refreshHint();};
+
+/* Reiter 1: Spiel */
+$('#eTitle').oninput=e=>{game.titel=e.target.value.slice(0,80)||'Ohne Titel';$('#gTitle').textContent=game.titel;persist();};
+$('#eDesc').oninput=e=>{game.beschreibung=e.target.value;persist();};
+$('#eStName').oninput=e=>{ST().titel=e.target.value.slice(0,60)||'Stufe';buildStufen();persist();};
+$('#eStRule').oninput=e=>{ST().regel=e.target.value;persist();};
+function addStufe(){pushHist();const c=deep(ST());c.titel='Stufe '+(game.stufen.length+1);c.regel='';c.phasen=[c.phasen[0]];c.phasen[0].marks=[];game.stufen.splice(si+1,0,c);si++;pi=0;
+ if(mode==='edit'&&tab!=='spiel'&&tab!=='ablauf')setTab(tab);else if(mode==='edit')setTab('spiel');persist();toast('Neue Stufe angelegt – Feld und Startaufstellung übernommen.');$('#eStName').select();}
+$('#eStDel').onclick=()=>{if(game.stufen.length<2)return;pushHist();game.stufen.splice(si,1);si=Math.max(0,si-1);pi=0;loadStufe();persist();toast('Stufe gelöscht. Rückgängig ist möglich.');};
+
+/* Reiter 2: Feld */
+$('#eFeld').onchange=e=>{pushHist();const old=F();game.feld.typ=e.target.value;game.feld.vorhang=[];game.feld.linien=game.feld.linien.filter(l=>F().sets&&F().sets[l]);const Fd=F();
+ const sx=Fd.L/old.L,sy=Fd.W/old.W;if(Math.abs(sx-1)>.01||Math.abs(sy-1)>.01)game.stufen.forEach(st=>scaleStufe(st,sx,sy));view='ganz';game.ansicht='ganz';setHead();changed();resize();};
+function scaleStufe(st,sx,sy){const S=p=>[r1(p[0]*sx),r1(p[1]*sy)];st.felder.forEach(f=>{f.x*=sx;f.y*=sy;f.w*=sx;f.h*=sy;});st.material.forEach(m=>{[m.x,m.y]=S([m.x,m.y]);});st.zaehler.forEach(c=>{[c.x,c.y]=S([c.x,c.y]);});
+ st.phasen.forEach(f=>{for(const k in f.pos)f.pos[k]=S(f.pos[k]);for(const k in f.b)if(Array.isArray(f.b[k]))f.b[k]=S(f.b[k]);f.marks=f.marks.map(S);});}
+$('#eLinien').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l,L=game.feld.linien,i=L.indexOf(l);i>=0?L.splice(i,1):L.push(l);changed();};
+$('#eVorh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v,L=game.feld.vorhang,i=L.indexOf(v);i>=0?L.splice(i,1):L.push(v);changed();};
+$('#eSplit').onclick=e=>{const b=e.target.closest('button');if(!b)return;pushHist();const Fd=F(),k=b.dataset.s,L=Fd.L,W=Fd.W,out=[];
+ const rect=(x0,y0,x1,y1)=>out.push({x:r1(x0+.5),y:r1(y0+.5),w:r1(x1-x0-1),h:r1(y1-y0-1),huetchen:true});
+ if(k==='1')rect(0,0,L,W);else if(k==='2'){rect(0,0,L/2,W);rect(L/2,0,L,W);}else if(k==='3'){for(let i=0;i<3;i++)rect(L*i/3,0,L*(i+1)/3,W);}
+ else if(k==='4'){rect(0,0,L/2,W/2);rect(L/2,0,L,W/2);rect(0,W/2,L/2,W);rect(L/2,W/2,L,W);}
+ else if(k==='t'){const bnd=[0,...Fd.curt,L];for(let i=0;i<bnd.length-1;i++)rect(bnd[i],0,bnd[i+1],W);}
+ ST().felder=out;ST().zaehler.forEach(c=>{if(c.feld>=out.length)c.feld=-1;});if(view.startsWith('feld'))view='ganz';sel=null;changed();resize();};
+
+/* Reiter 3: Aufstellung */
+function areas(){const st=ST(),Fd=F();if(st.felder.length)return st.felder.map(f=>({...f}));return Fd.halle?[{x:1,y:1,w:Fd.L-2,h:Fd.W-2}]:[{x:.5,y:.5,w:Fd.L-1,h:Fd.W-1}];}
+function gridPos(n,a){if(!n)return[];const cols=Math.max(1,Math.round(Math.sqrt(n*a.w/a.h))),rows=Math.ceil(n/cols),out=[];
+ for(let i=0;i<n;i++){const r=Math.floor(i/cols),c=i%cols,inRow=Math.min(cols,n-r*cols);out.push([r1(a.x+a.w*(c+.5)/inRow+(r%2?a.w*.06:0)),r1(a.y+a.h*(r+.5)/rows)]);}return out;}
+$('#eAuto').onclick=()=>{pushHist();const st=ST(),nA=clamp(+$('#nA').value||0,0,15),nB=clamp(+$('#nB').value||0,0,15),nC=clamp(+$('#nC').value||0,0,15),nb=clamp(+$('#nBall').value||0,0,6);
+ const sp=[],pos={},b={},balls=[];
+ areas().forEach((a,fi)=>{const parts=[['A',nA],['C',nC],['B',nB]].filter(x=>x[1]>0),pad=Math.min(1,a.w*.08),mine=[];
+  parts.forEach(([tm,n],j)=>{const sub={x:a.x+pad+(a.w-2*pad)*j/parts.length,y:a.y+pad,w:(a.w-2*pad)/parts.length,h:a.h-2*pad};
+   gridPos(n,sub).forEach((p,i)=>{const id=tm.toLowerCase()+fi+'_'+(i+1);const pl={id,team:tm,label:String(i+1)};sp.push(pl);mine.push(pl);pos[id]=p;});});
+  for(let i=0;i<nb;i++){const id='ball'+fi+'_'+(i+1);balls.push(id);const h=mine[i];b[id]=h?h.id:[r1(a.x+a.w/2),r1(a.y+a.h/2)];}});
+ st.spieler=sp;st.baelle=balls;const z={};st.zaehler.forEach(c=>z[c.id]={v:0,t:'A'});st.phasen=[{dur:1.2,text:st.phasen[0]?st.phasen[0].text:'',frage:'',pos,b,z,marks:[]}];pi=0;sel=null;changed();toast('Aufgestellt. Rückgängig ist möglich.');};
+document.querySelectorAll('[data-add]').forEach(btn=>btn.onclick=()=>{pushHist();const st=ST(),a=areas()[0],what=btn.dataset.add;
+ const p=[r1(a.x+a.w*(.3+Math.random()*.4)),r1(a.y+a.h*(.3+Math.random()*.4))];
+ if(what==='ball'){const id='ball'+rid();st.baelle.push(id);st.phasen.forEach(f=>f.b[id]=[...p]);sel={k:'ball',id};}
+ else{const nums=st.spieler.filter(x=>x.team===what).map(x=>parseInt(x.label)).filter(n=>!isNaN(n));const id=what.toLowerCase()+rid();
+  st.spieler.push({id,team:what,label:String((nums.length?Math.max(...nums):0)+1)});st.phasen.forEach(f=>f.pos[id]=[...p]);sel={k:'pl',id};}
+ changed();});
+$('#eMat').onclick=e=>{const b=e.target.closest('button');if(!b)return;armed=armed===b.dataset.m?null:b.dataset.m;sel=null;refreshPane();refreshHint();refreshSel();};
+$('#eCAdd').onclick=()=>{pushHist();const st=ST(),name=$('#eCName').value.trim().slice(0,20)||'Zähler',ziel=clamp(+$('#eCGoal').value||0,0,999);
+ const list=st.felder.length?st.felder.map((f,i)=>({feld:i,x:r1(f.x+f.w/2),y:r1(f.y)})):[{feld:-1,x:F().L/2,y:.4}];
+ list.forEach(o=>{const id='c'+rid();st.zaehler.push({id,name,ziel,auto:true,...o});st.phasen.forEach(f=>f.z[id]={v:0,t:'A'});});changed();toast(list.length>1?`${list.length} Zähler angelegt (einer pro Feld).`:'Zähler angelegt.');};
+
+/* Reiter 4: Ablauf */
+function addPhase(){const st=ST(),c=deep(st.phasen[pi]);c.text='';c.frage='';c.marks=[];c.dur=1.2;st.phasen.splice(pi+1,0,c);pi++;}
+$('#ePhDel').onclick=()=>{const st=ST();if(st.phasen.length<2)return;pushHist();st.phasen.splice(pi,1);pi=Math.max(0,pi-1);changed();};
+$('#ePhLeft').onclick=()=>{const L=ST().phasen;if(pi<1)return;pushHist();[L[pi-1],L[pi]]=[L[pi],L[pi-1]];pi--;changed();};
+$('#ePhRight').onclick=()=>{const L=ST().phasen;if(pi>=L.length-1)return;pushHist();[L[pi+1],L[pi]]=[L[pi],L[pi+1]];pi++;changed();};
+$('#ePhText').oninput=e=>{ST().phasen[pi].text=e.target.value;persist();const b=$('#dots').children[pi];if(b)b.dataset.tip=`Phase ${pi+1} bearbeiten – „${e.target.value.slice(0,60)}“`;};
+$('#ePhQ').oninput=e=>{ST().phasen[pi].frage=e.target.value;persist();};
+$('#ePhDur').onchange=e=>{ST().phasen[pi].dur=clamp(+e.target.value||1.2,.3,8);persist();};
+$('#ePreview').onclick=()=>{const k=pi;setMode('show');t=N.T[Math.min(k,N.n-1)];};
+$('#eSave').onclick=()=>download(fname(game.titel)+'.json',exportGame(game));
+
+/* ================= Auswahl-Leiste auf dem Feld ================= */
+function refreshSel(){const box=$('#selBar'),st=ST();if(mode!=='edit'||!sel){box.hidden=true;return;}let h='';
+ if(sel.k==='pl'){const p=st.spieler.find(x=>x.id===sel.id);if(!p){sel=null;box.hidden=true;return;}
+  h=`<b>Spieler</b><label>Name <input type="text" id="sLab" maxlength="3" value="${esc(p.label)}"></label><button data-x="team">Team ${p.team} ⇄</button>${st.baelle.length?'<button data-x="ball">Ball geben</button>':''}<button data-x="del" class="del">Löschen</button>`;}
+ else if(sel.k==='ball')h=`<b>Ball</b><span style="font-size:14px;opacity:.8">auf einen Spieler ziehen = Ballbesitz</span><button data-x="del" class="del">Löschen</button>`;
+ else if(sel.k==='mat'){const m=st.material.find(x=>x.id===sel.id);if(!m){sel=null;box.hidden=true;return;}h=`<b>${MAT[m.typ].name}</b><button data-x="rot">Drehen</button><button data-x="dup">Duplizieren</button><button data-x="del" class="del">Löschen</button>`;}
+ else if(sel.k==='ctr'){const c=st.zaehler.find(x=>x.id===sel.id);if(!c){sel=null;box.hidden=true;return;}
+  h=`<b>Zähler</b><label>Name <input type="text" id="sCN" maxlength="20" value="${esc(c.name)}"></label><label>Ziel <input type="number" id="sCZ" min="0" max="999" value="${c.ziel}"></label><label><input type="checkbox" id="sCA" ${c.auto?'checked':''}> zählt Pässe mit</label><button data-x="del" class="del">Löschen</button>`;}
+ else if(sel.k==='feld'){const f=st.felder[sel.i];if(!f){sel=null;box.hidden=true;return;}h=`<b>Spielfeld ${sel.i+1}</b><span style="font-size:14px;opacity:.8">${r1(f.w)} × ${r1(f.h)} m</span><label><input type="checkbox" id="sFH" ${f.huetchen?'checked':''}> Hütchen</label><button data-x="del" class="del">Löschen</button>`;}
+ box.innerHTML=h;box.hidden=false;
+ const lab=$('#sLab');if(lab)lab.oninput=e=>{st.spieler.find(x=>x.id===sel.id).label=e.target.value.slice(0,3);persist();};
+ const cn=$('#sCN');if(cn){cn.oninput=e=>{st.zaehler.find(x=>x.id===sel.id).name=e.target.value.slice(0,20)||'Zähler';persist();};$('#sCZ').oninput=e=>{st.zaehler.find(x=>x.id===sel.id).ziel=clamp(+e.target.value||0,0,999);persist();};$('#sCA').onchange=e=>{st.zaehler.find(x=>x.id===sel.id).auto=e.target.checked;persist();};}
+ const fh=$('#sFH');if(fh)fh.onchange=e=>{st.felder[sel.i].huetchen=e.target.checked;persist();};}
+$('#selBar').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;const x=b.dataset.x,st=ST();pushHist();
+ if(x==='del')delSel();
+ else if(x==='team'){const p=st.spieler.find(q=>q.id===sel.id);p.team=TEAMS[(TEAMS.indexOf(p.team)+1)%3];changed();}
+ else if(x==='ball'){const ph=st.phasen[pi],pp=ph.pos[sel.id];let best=null,bd=1e9;st.baelle.forEach(bid=>{const v=ph.b[bid],q=typeof v==='string'?ph.pos[v]:v;const d=Math.hypot(q[0]-pp[0],q[1]-pp[1]);if(d<bd){bd=d;best=bid;}});if(best)ph.b[best]=sel.id;changed();}
+ else if(x==='rot'){const m=st.material.find(q=>q.id===sel.id);m.rot=((m.rot||0)+90)%360;changed();}
+ else if(x==='dup'){const m=st.material.find(q=>q.id===sel.id);const c={...m,id:'m'+rid(),x:r1(m.x+1),y:r1(m.y+1)};st.material.push(c);sel={k:'mat',id:c.id};changed();}};
+function delSel(){const st=ST();if(!sel)return;
+ if(sel.k==='pl'){st.spieler=st.spieler.filter(p=>p.id!==sel.id);st.phasen.forEach(f=>{const pp=f.pos[sel.id];delete f.pos[sel.id];for(const b in f.b)if(f.b[b]===sel.id)f.b[b]=[...pp];});}
+ else if(sel.k==='ball'){st.baelle=st.baelle.filter(b=>b!==sel.id);st.phasen.forEach(f=>delete f.b[sel.id]);}
+ else if(sel.k==='mat')st.material=st.material.filter(m=>m.id!==sel.id);
+ else if(sel.k==='ctr'){st.zaehler=st.zaehler.filter(c=>c.id!==sel.id);st.phasen.forEach(f=>delete f.z[sel.id]);}
+ else if(sel.k==='feld'){const i=sel.i;st.felder.splice(i,1);st.zaehler.forEach(c=>{if(c.feld===i)c.feld=-1;else if(c.feld>i)c.feld--;});if(view.startsWith('feld'))view='ganz';}
+ sel=null;changed();}
+
+/* ================= Zeiger ================= */
+function evPx(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+function snapPt(m){const st=ST();let best=null,bd=1.4;
+ st.felder.forEach(f=>[[f.x,f.y],[f.x+f.w,f.y],[f.x,f.y+f.h],[f.x+f.w,f.y+f.h]].forEach(p=>{const d=Math.hypot(p[0]-m[0],p[1]-m[1]);if(d<bd){bd=d;best=p;}}));
+ st.material.forEach(x=>{const d=Math.hypot(x.x-m[0],x.y-m[1]);if(d<bd){bd=d;best=[x.x,x.y];}});return best?[r1(best[0]),r1(best[1])]:[r1(m[0]),r1(m[1])];}
+function hitKinds(px,py,kinds){const st=ST(),ph=st.phasen[pi];
+ if(kinds.includes('ctr'))for(const c of [...st.zaehler].reverse()){const b=ctrBoxes[c.id];if(b&&px>=b[0]&&px<=b[0]+b[2]&&py>=b[1]&&py<=b[1]+b[3])return{k:'ctr',id:c.id};}
+ if(kinds.includes('ball')){const bp=ballPxEdit(ph);for(const b of [...st.baelle].reverse())if(Math.hypot(px-bp[b][0],py-bp[b][1])<Math.max(R*.6,10)+4)return{k:'ball',id:b};}
+ if(kinds.includes('pl')){let best=null,bd=R*1.4;st.spieler.forEach(p=>{const [x,y]=toPx(...ph.pos[p.id]);const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best={k:'pl',id:p.id};}});if(best)return best;}
+ if(kinds.includes('mat'))for(const m of [...st.material].reverse()){const [x,y]=toPx(m.x,m.y),[w,h]=matSize(m),rot=(m.rot||0)%180===90;const hw=(rot?h:w)*s/2+6,hh=(rot?w:h)*s/2+6;if(Math.abs(px-x)<hw&&Math.abs(py-y)<hh)return{k:'mat',id:m.id};}
+ return null;}
+function hitField(px,py){const st=ST(),[mx,my]=toM(px,py),e=Math.max(.5,14/s);for(let i=st.felder.length-1;i>=0;i--){const f=st.felder[i];
+ const onV=(Math.abs(mx-f.x)<e||Math.abs(mx-f.x-f.w)<e)&&my>f.y-e&&my<f.y+f.h+e,onH=(Math.abs(my-f.y)<e||Math.abs(my-f.y-f.h)<e)&&mx>f.x-e&&mx<f.x+f.w+e;if(onV||onH)return i;}return -1;}
+function playerAt(px,py){const st=ST(),ph=st.phasen[pi];let best=null,bd=R*1.5;st.spieler.forEach(p=>{const [x,y]=toPx(...ph.pos[p.id]);const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=p.id;}});return best;}
+function doPass(from,to){const st=ST(),ph0=st.phasen[pi],bid=st.baelle.find(b=>ph0.b[b]===from);if(!bid)return;pushHist();
+ addPhase();const ph=st.phasen[pi];ph.b[bid]=to;const tf=st.spieler.find(p=>p.id===from),tt=st.spieler.find(p=>p.id===to),fp=ph.pos[from];
+ st.zaehler.forEach(c=>{if(!c.auto)return;if(c.feld>=0){const f=st.felder[c.feld];if(!f||fp[0]<f.x-.5||fp[0]>f.x+f.w+.5||fp[1]<f.y-.5||fp[1]>f.y+f.h+.5)return;}
+  const z=ph.z[c.id];if(tf.team===tt.team){if(z.t===tf.team)z.v=Math.min(999,z.v+1);else{z.v=1;z.t=tf.team;}}else{z.v=0;z.t=tt.team;}});
+ ph.text=tf.team===tt.team?`Pass von ${tf.label} zu ${tt.label}.`:`Ball geht an ${tt.label} (Team ${tt.team}).`;passFrom=null;changed();}
+cv.addEventListener('pointerdown',e=>{const [px,py]=evPx(e);
+ if(mode==='show'){if(penOn){cv.setPointerCapture(e.pointerId);curStroke=[toM(px,py)];return;}
+  let best=null,bd=R*1.5;for(const id of N.ids){const [x,y]=toPx(...curPos[id]);const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=id;}}focus=best&&best!==focus?best:null;return;}
+ const tl=curTool();if(tl==='none')return;const st=ST(),ph=st.phasen[pi],m=toM(px,py);cv.setPointerCapture(e.pointerId);
+ if(tl==='pass'){const id=playerAt(px,py);if(!id){passFrom=null;refreshHint();return;}
+  if(!passFrom){if(st.baelle.some(b=>ph.b[b]===id)){passFrom=id;refreshHint();}else toast(st.baelle.length?'Dieser Spieler hat keinen Ball – erst den Ballbesitzer anklicken.':'Es gibt noch keinen Ball. Unter „3 Aufstellung“ einen Ball hinzufügen.');return;}
+  if(id===passFrom){passFrom=null;refreshHint();return;}doPass(passFrom,id);return;}
+ if(tl==='mark'){pushHist();const p=snapPt(m),i=ph.marks.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.3);i>=0?ph.marks.splice(i,1):ph.marks.push(p);changed();return;}
+ if(tl==='mat'){pushHist();const it={id:'m'+rid(),typ:armed,x:r1(m[0]),y:r1(m[1]),rot:0};st.material.push(it);sel={k:'mat',id:it.id};armed=null;changed();return;}
+ if(tl==='feld'){const i=hitField(px,py);if(i>=0){sel={k:'feld',i};pushHist();drag={k:'feld',i,sx:px,sy:py,moved:false,m0:m,f0:{...st.felder[i]}};}
+  else{sel=null;const a=[Math.round(m[0]*2)/2,Math.round(m[1]*2)/2];drag={k:'newfeld',a,b:a};}refreshSel();return;}
+ const h=hitKinds(px,py,tab==='auf'?['ctr','ball','pl','mat']:['ball','pl']);sel=h;if(h){pushHist();drag={...h,sx:px,sy:py,moved:false};}refreshSel();});
+cv.addEventListener('pointermove',e=>{const [px,py]=evPx(e);
+ if(mode==='show'){if(curStroke){const m=toM(px,py),l=curStroke[curStroke.length-1];if(Math.hypot(m[0]-l[0],m[1]-l[1])>.1)curStroke.push(m);}else canvasTip(e,px,py);cv.style.cursor=penOn?'crosshair':'pointer';return;}
+ const tl=curTool();
+ if(!drag){canvasTip(e,px,py);cv.style.cursor=tl==='none'?'default':tl==='move'?(hitKinds(px,py,tab==='auf'?['ctr','ball','pl','mat']:['ball','pl'])?'grab':'default'):tl==='feld'?(hitField(px,py)>=0?'move':'crosshair'):'pointer';return;}
+ const st=ST(),ph=st.phasen[pi],Fd=F(),m=toM(px,py),cl=[clamp(m[0],-1.5,Fd.L+1.5),clamp(m[1],-1.5,Fd.W+1.5)];
+ if(drag.k==='newfeld'){drag.b=[Math.round(cl[0]*2)/2,Math.round(cl[1]*2)/2];return;}
+ if(!drag.moved&&Math.hypot(px-drag.sx,py-drag.sy)<4)return;drag.moved=true;
+ if(drag.k==='pl')ph.pos[drag.id]=[r1(cl[0]),r1(cl[1])];
+ else if(drag.k==='ball')ph.b[drag.id]=[r1(cl[0]),r1(cl[1])];
+ else if(drag.k==='mat'){const it=st.material.find(x=>x.id===drag.id);it.x=r1(cl[0]);it.y=r1(cl[1]);}
+ else if(drag.k==='ctr'){const c=st.zaehler.find(x=>x.id===drag.id);c.x=r1(cl[0]);c.y=r1(cl[1]);}
+ else if(drag.k==='feld'){const f=st.felder[drag.i];f.x=r1(drag.f0.x+Math.round((m[0]-drag.m0[0])*2)/2);f.y=r1(drag.f0.y+Math.round((m[1]-drag.m0[1])*2)/2);}});
+function endDrag(){if(mode==='show'){if(curStroke){if(curStroke.length>1)strokes.push(curStroke);curStroke=null;$('#penClr').hidden=false;}return;}
+ if(!drag)return;const st=ST(),ph=st.phasen[pi];
+ if(drag.k==='newfeld'){const [a,b]=[drag.a,drag.b],w=Math.abs(b[0]-a[0]),h=Math.abs(b[1]-a[1]);drag=null;if(w>=1&&h>=1){pushHist();st.felder.push({x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w,h,huetchen:true});sel={k:'feld',i:st.felder.length-1};changed();}else refreshSel();return;}
+ if(drag.k==='ball'&&drag.moved){const bp=ballPxEdit(ph)[drag.id];let best=null,bd=R*1.7;st.spieler.forEach(p=>{const [x,y]=toPx(...ph.pos[p.id]);const d=Math.hypot(x-bp[0],y-bp[1]);if(d<bd){bd=d;best=p.id;}});if(best)ph.b[drag.id]=best;}
+ const moved=drag.moved;if(!moved)hist.pop();drag=null;if(moved)changed();else{$('#undo').disabled=!hist.length;refreshSel();}}
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
+/* ================= Tastatur ================= */
+document.addEventListener('keydown',e=>{if(screen!=='work')return;if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+ const big=document.body.classList.contains('big');
+ if(mode==='show'){if(e.code==='Space'){e.preventDefault();toggle();}else if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();next();}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+  else if(e.key==='f'||e.key==='F'){setBig(!big);}else if(e.key==='Escape'&&big){setBig(false);}else if((e.key==='r'||e.key==='R')&&big){document.body.classList.toggle('regel');setTimeout(resize,30);}
+  else if(e.key==='p'||e.key==='P'){$('#pen').click();}else if(/^[1-9]$/.test(e.key)&&+e.key<=game.stufen.length){si=+e.key-1;loadStufe();}}
+ else{if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();pushHist();delSel();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}else if(e.key==='Escape'){passFrom=null;sel=null;armed=null;refreshPane();refreshHint();refreshSel();}}});
+
+/* ================= Dateien ================= */
+let dlCap=null;(async()=>{try{if(window.claude&&typeof window.claude.use==='function')dlCap=await window.claude.use('downloads');}catch(e){}})();
+const fname=t=>(String(t).replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,60)||'Spiel');
+async function download(name,data){if(dlCap){try{await dlCap.save({filename:name,data});toast('Gespeichert: '+name);return;}catch(e){if(e&&e.code==='declined'){toast('Speichern abgebrochen.');return;}if(e&&e.code==='rate_limited'){toast('Bitte kurz warten und erneut versuchen.');return;}}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);toast('Datei wird gespeichert: '+name);}catch(e){toast('Speichern ist hier nicht möglich.');}}
+const exportGame=g=>{const c=deep(g);delete c.id;return JSON.stringify({format:'taktiktafel',version:2,...c},null,1);};
+function buildApp(list){const css=$('#css').textContent,ui=document.getElementById('ui').innerHTML,app=document.getElementById('app').textContent;
+ const json=JSON.stringify(list.map(g=>{const c=deep(g);delete c.id;return c;})).replace(/</g,'\\u003c');
+ return '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Taktiktafel – Sammlung</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">\n<style id="css">'+css+'</style>\n</head>\n<body>\n<template id="ui">'+ui+'</template>\n<script type="application/json" id="sammlung">'+json+'<\/script>\n<script id="app">'+app+'<\/script>\n</body>\n</html>\n';}
+$('#hExport').onclick=()=>{const list=[...USER,...EMBED];if(!list.length){toast('Noch keine eigenen Spiele – erst ein Spiel anlegen oder ein Beispiel bearbeiten.');return;}download('Taktiktafel-Sammlung.html',buildApp(list));};
+$('#hOpen').onclick=()=>$('#fileIn').click();
+$('#fileIn').onchange=e=>{const fl=[...e.target.files];e.target.value='';const added=[];
+ Promise.all(fl.map(f=>f.text().then(tx=>{try{added.push(...importAny(JSON.parse(tx)));}catch(err){}}))).then(()=>{
+  if(!added.length){toast('Keine Taktiktafel-Datei erkannt.');return;}USER.unshift(...added);persist();
+  if(added.length===1){openGame(added[0]);toast('Geladen: '+added[0].titel);}else{buildHome();toast(`${added.length} Spiele geladen.`);}});};
+
+/* ================= Startseite ================= */
+function gcard(g,own){const Fd=FIELDS[g.feld.typ],nPh=g.stufen.reduce((a,s)=>a+s.phasen.length,0);
+ const meta=[Fd.name,g.stufen.length>1?g.stufen.length+' Stufen':'',nPh>1?nPh+' Phasen':''].filter(Boolean).join(' · ');
+ return`<article class="gcard" style="--c:${Fd.head}"><button class="gopen" data-show="${esc(g.id)}"><span class="gtag">${g.art==='Spielzug'?'SPIELZUG':'SPIEL'}</span><b>${esc(g.titel)}</b><small>${esc(meta)}</small></button>
+  <div class="row"><button class="btn sm pri" data-show="${esc(g.id)}">▶︎ Vorführen</button><button class="btn sm" data-edit="${esc(g.id)}">Bearbeiten</button>${own?`<button class="btn sm" data-file="${esc(g.id)}">Datei</button><button class="btn sm" data-dup="${esc(g.id)}">Kopie</button><button class="btn sm" data-del="${esc(g.id)}">Löschen</button>`:''}</div></article>`;}
+function buildHome(){const sec=(title,list,own,empty)=>list.length?`<h3>${title}</h3><div class="ggrid">${list.map(g=>gcard(g,own)).join('')}</div>`:(empty?`<h3>${title}</h3><p class="empty">${empty}</p>`:'');
+ $('#homeList').innerHTML=sec('Meine Spiele',USER,true,'Noch keine eigenen Spiele. Leg mit „+ Neues Spiel“ eins an – oder öffne ein Beispiel und klicke „Bearbeiten“, dann wird eine eigene Kopie gespeichert.')
+  +sec('In dieser Datei',EMBED,false)+sec('Beispiele: Spiele &amp; Übungen',BUILTIN.filter(g=>g.art==='Spiel'),false)+sec('Beispiele: Spielzüge',BUILTIN.filter(g=>g.art==='Spielzug'),false);}
+$('#homeList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const find=id=>allGames().find(g=>g.id===id);const d=b.dataset;
+ if(d.show)openGame(find(d.show),'show');
+ else if(d.edit)openGame(find(d.edit),'edit');
+ else if(d.file){const g=find(d.file);download(fname(g.titel)+'.json',exportGame(g));}
+ else if(d.dup){const c=deep(find(d.dup));c.id='u-'+rid();c.titel+=' (Kopie)';USER.unshift(c);persist();buildHome();toast('Kopie angelegt.');}
+ else if(d.del){if(d.sure){USER=USER.filter(g=>g.id!==d.del);persist();buildHome();toast('Gelöscht.');}else{d.sure='1';b.textContent='Wirklich löschen?';b.classList.add('pri');}}};
+$('#hNew').onclick=()=>{const g=fixGame({id:'u-'+rid(),art:'Spiel',titel:'Neues Spiel',beschreibung:'',feld:{typ:'halle1',linien:[],vorhang:[]},stufen:[{titel:'Stufe 1'}]});
+ USER.unshift(g);openGame(g,'edit');setTimeout(()=>{$('#eTitle').focus();$('#eTitle').select();},50);toast('Neues Spiel – geh die Reiter 1 bis 4 der Reihe nach durch.');};
+
+
+/* ================= Hilfe beim Drüberfahren ================= */
+const TIPS=[
+ ['#bHome','Zurück zur Übersicht aller Spiele'],
+ ['#modeSeg [data-m=show]','Spiel zeigen und Schritt für Schritt abspielen'],
+ ['#modeSeg [data-m=edit]','Spiel ändern: Feld, Aufstellung und Ablauf'],
+ ['#bBig','Vollbild für den Hallenbildschirm – nur Feld und Erklärtext (Taste F)'],
+ ['#hNew','Leeres Spiel anlegen und in 4 Schritten einrichten'],
+ ['#hOpen','Gespeicherte Spiel-Datei (.json) laden – auch mehrere auf einmal'],
+ ['#hExport','Erzeugt eine HTML-Datei mit allen eigenen Spielen – z. B. per USB-Stick auf den Hallen-PC, läuft auch ohne Internet'],
+ ['#vSel','Bildausschnitt wählen: ganze Fläche, eine Hälfte oder ein einzelnes Spielfeld'],
+ ['#prev','Zur vorherigen Phase springen (Taste ←)'],
+ ['#play','Abspielen bis zur nächsten Phase bzw. anhalten (Leertaste)'],
+ ['#next','Nächste Phase abspielen (Taste →)'],
+ ['#scrub','Zeitleiste – ziehen, um durch den Ablauf zu spulen'],
+ ['#pen','Stift: mit Maus oder Finger aufs Feld zeichnen, z. B. beim Erklären (Taste P)'],
+ ['#penClr','Alle Zeichnungen vom Feld entfernen'],
+ ['#regelBtn','Regelkarte neben dem Feld ein- oder ausblenden (Taste R)'],
+ ['#exitBig','Großbild verlassen (Esc)'],
+ ['#oPaths','Welche Laufwege und Pässe als Pfeile gezeigt werden'],
+ ['label:has(#oStop)','Die Animation hält nach jeder Phase an, damit du in Ruhe erklären kannst'],
+ ['label:has(#oLanes)','Zeigt vom Ballbesitzer aus, welche Mitspieler frei anspielbar sind und welche zugestellt'],
+ ['label:has(#oProg)','Kommende Wege bleiben verborgen – die Klasse soll erst vorhersagen, was passiert'],
+ ['#speed','Geschwindigkeit der Bewegungen'],
+ ['[data-tab=spiel]','Schritt 1: Name, Regelkarte und Stufen'],
+ ['[data-tab=feld]','Schritt 2: Halle, Linien und Spielfelder festlegen'],
+ ['[data-tab=auf]','Schritt 3: Spieler, Bälle, Material und Zähler für den Start'],
+ ['[data-tab=ablauf]','Schritt 4: Bewegungen und Pässe Phase für Phase festlegen'],
+ ['[data-go]','Zum nächsten Schritt'],
+ ['#eTitle','Name des Spiels – steht in der Übersicht und oben in der Leiste'],
+ ['#eDesc','Erscheint beim Vorführen rechts als Regelkarte (im Großbild mit Taste R)'],
+ ['#eStName','Name der gerade gewählten Stufe – steht auf dem Reiter über dem Feld'],
+ ['#eStRule','Kurze Zusatzregel, die nur für diese Stufe gilt'],
+ ['#eStDel','Die gerade gewählte Stufe entfernen (rückgängig möglich)'],
+ ['#eFeld','Halle oder Sportfeld als Untergrund – Spieler und Felder werden mitskaliert'],
+ ['#eAuto','Verteilt die eingetragene Anzahl Spieler auf alle Spielfelder'],
+ ['label:has(#nA)','Spieler von Team A (Kreise) pro Spielfeld'],
+ ['label:has(#nB)','Spieler von Team B (Dreiecke) pro Spielfeld'],
+ ['label:has(#nC)','Spieler von Team C (Quadrate) pro Spielfeld – z. B. Fänger oder neutrale Spieler'],
+ ['label:has(#nBall)','Bälle pro Spielfeld – sie gehen an die ersten Spieler'],
+ ['[data-add=A]','Einen Spieler von Team A (Kreis) hinzufügen'],
+ ['[data-add=B]','Einen Spieler von Team B (Dreieck) hinzufügen'],
+ ['[data-add=C]','Einen Spieler von Team C (Quadrat) hinzufügen'],
+ ['[data-add=ball]','Einen Ball hinzufügen – auf einen Spieler ziehen = Ballbesitz'],
+ ['#eCName','Name des Zählers, z. B. Pässe oder Punkte'],
+ ['#eCGoal','Zielwert – beim Erreichen wird der Zähler gelb (0 = ohne Ziel)'],
+ ['#eCAdd','Legt über jedem Spielfeld einen eigenen Zähler an'],
+ ['#abTools [data-t=move]','Spieler und Bälle in der gewählten Phase an ihre neue Position ziehen'],
+ ['#abTools [data-t=pass]','Erst Ballbesitzer, dann Empfänger anklicken – erzeugt automatisch eine neue Phase'],
+ ['#abTools [data-t=mark]','Ecke oder Hütchen anklicken – leuchtet in dieser Phase auf'],
+ ['#ePreview','Zum Vorführen wechseln und ab der gewählten Phase starten'],
+ ['#undo','Letzten Schritt rückgängig machen (Strg+Z)'],
+ ['#eSave','Dieses Spiel als Datei (.json) speichern – zum Sichern oder Weitergeben'],
+ ['#ePhText','Erklärtext dieser Phase – erscheint beim Vorführen unter dem Feld'],
+ ['#ePhQ','Frage, die im Prognose-Modus vor der nächsten Phase erscheint'],
+ ['#ePhLeft','Diese Phase eine Position nach vorne schieben'],
+ ['#ePhRight','Diese Phase eine Position nach hinten schieben'],
+ ['#ePhDel','Diese Phase entfernen (rückgängig möglich)'],
+ ['#stufen button:not(.add)',el=>mode==='edit'?'Diese Stufe bearbeiten':'Diese Stufe zeigen (Tasten 1–9)'],
+ ['#eLinien button',el=>`${LINENAME[el.dataset.l]}-Linien kräftig zeigen – alle anderen werden blass`],
+ ['#eVorh button','Trennvorhang herunterlassen oder hochziehen'],
+ ['#eSplit [data-s="0"]','Alle Spielfelder entfernen'],['#eSplit [data-s="1"]','Ein Spielfeld über die ganze Fläche'],['#eSplit [data-s="2"]','Zwei gleich große Spielfelder nebeneinander'],
+ ['#eSplit [data-s="3"]','Drei gleich große Spielfelder nebeneinander'],['#eSplit [data-s="4"]','Vier Spielfelder (2 × 2)'],['#eSplit [data-s="t"]','Ein Spielfeld pro Hallenteil (zwischen den Vorhängen)'],
+ ['#eMat button',el=>`${MAT[el.dataset.m].name} setzen – danach aufs Feld tippen`],
+ ['#eCtr [data-a="+"]','Zähler in dieser Phase um 1 erhöhen'],['#eCtr [data-a="-"]','Zähler in dieser Phase um 1 verringern'],['#eCtr [data-a="0"]','Zähler in dieser Phase auf 0 setzen'],['#eCtr [data-a=t]','Wechseln, welches Team gerade zählt'],
+ ['#selBar [data-x=team]','Team wechseln: A (Kreis) → B (Dreieck) → C (Quadrat)'],['#selBar [data-x=ball]','Den nächstgelegenen Ball diesem Spieler geben'],['#selBar [data-x=del]','Löschen (Taste Entf)'],
+ ['#selBar [data-x=rot]','Um 90° drehen'],['#selBar [data-x=dup]','Eine Kopie daneben setzen'],['#sLab','Beschriftung auf dem Spieler (max. 3 Zeichen)'],
+ ['#sCN','Name des Zählers'],['#sCZ','Zielwert (0 = ohne Ziel)'],['label:has(#sCA)','Beim Pass-Werkzeug automatisch mitzählen: Pass im Team +1, Ball zum Gegner = 0'],['label:has(#sFH)','Hütchen an den Ecken dieses Spielfelds zeigen'],
+ ['.gopen','Spiel öffnen und vorführen'],['[data-show]','Spiel öffnen und vorführen'],
+ ['[data-edit]',el=>USER.some(g=>g.id===el.dataset.edit)?'Spiel bearbeiten':'Bearbeiten – legt eine eigene Kopie an, das Beispiel bleibt unverändert'],
+ ['[data-file]','Als Datei (.json) speichern – zum Sichern oder Weitergeben'],['[data-dup]','Eine Kopie dieses Spiels anlegen'],['[data-del]','Spiel löschen – zur Sicherheit zweimal klicken'],
+];
+function applyTips(){for(const [q,tx] of TIPS)document.querySelectorAll(q).forEach(el=>{const v=typeof tx==='function'?tx(el):tx;if(v)el.dataset.tip=v;});
+ document.querySelectorAll('[title]').forEach(el=>{if(el.tagName==='TITLE')return;if(!el.dataset.tip)el.dataset.tip=el.title;el.removeAttribute('title');});}
+let tipQ=0;new MutationObserver(()=>{if(!tipQ)tipQ=requestAnimationFrame(()=>{tipQ=0;applyTips();});}).observe(document.body,{childList:true,subtree:true});
+applyTips();
+const tipEl=document.createElement('div');tipEl.className='tip';tipEl.hidden=true;tipEl.setAttribute('role','tooltip');document.body.appendChild(tipEl);
+let tipTimer=0,tipFor=null,cvTipText='';
+function placeTip(text,x,y,yAlt){tipEl.textContent=text;tipEl.hidden=false;const w=tipEl.offsetWidth,h=tipEl.offsetHeight;
+ const L=clamp(x-w/2,8,innerWidth-w-8);let T=y;if(T+h>innerHeight-8)T=yAlt-h;tipEl.style.left=L+'px';tipEl.style.top=Math.max(8,T)+'px';}
+function hideTip(){clearTimeout(tipTimer);tipEl.hidden=true;tipFor=null;cvTipText='';}
+function tipForEl(el,delay){hideTip();tipFor=el;tipTimer=setTimeout(()=>{if(!document.body.contains(el)||!el.dataset.tip)return;const r=el.getBoundingClientRect();placeTip(el.dataset.tip,r.left+r.width/2,r.bottom+8,r.top-8);},delay);}
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el===tipFor)return;if(!el){if(tipFor)hideTip();return;}tipForEl(el,400);});
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&el.matches(':focus-visible'))tipForEl(el,200);});
+document.addEventListener('focusout',()=>{if(tipFor)hideTip();});
+document.addEventListener('pointerdown',hideTip,true);window.addEventListener('scroll',hideTip,true);document.addEventListener('keydown',hideTip,true);
+cv.addEventListener('pointerleave',hideTip);
+function hoverText(px,py){const st=ST();
+ if(mode==='show'){if(penOn||document.body.classList.contains('big'))return'';
+  for(const c of st.zaehler){const b=ctrBoxes[c.id];if(b&&px>=b[0]&&px<=b[0]+b[2]&&py>=b[1]&&py<=b[1]+b[3])return`${c.name}${c.ziel?` – Ziel: ${c.ziel}`:''}. Das Symbol zeigt, welches Team gerade zählt.`;}
+  for(const id of N.ids){const [x,y]=toPx(...curPos[id]);if(Math.hypot(px-x,py-y)<R*1.4){const p=st.spieler.find(q=>q.id===id);return`Spieler ${p.label} · Team ${p.team} – antippen hebt ihn und seinen Laufweg hervor`;}}
+  return'';}
+ const ph=st.phasen[pi],tl=curTool();
+ if(tl==='none'){return playerAt(px,py)?'Nur Vorschau – Spieler verschiebst du in „3 Aufstellung“ oder „4 Ablauf“':'';}
+ if(tl==='feld'){const i=hitField(px,py);return i>=0?`Spielfeld ${i+1} – ziehen zum Verschieben, antippen für Optionen`:'';}
+ if(tl==='mat')return`Hier tippen, um ${MAT[armed].name} zu setzen`;
+ if(tl==='pass'){const id=playerAt(px,py);if(!id)return'';const p=st.spieler.find(q=>q.id===id),has=st.baelle.some(b=>ph.b[b]===id);
+  if(passFrom)return id===passFrom?'Nochmal anklicken bricht den Pass ab':`Anklicken: Pass zu ${p.label}${st.spieler.find(q=>q.id===passFrom).team!==p.team?' (Gegner – Ballverlust)':''}`;
+  return has?`Spieler ${p.label} hat den Ball – anklicken, um zu passen`:`Spieler ${p.label} hat keinen Ball`;}
+ if(tl==='mark'){const p=snapPt(toM(px,py)),on=ph.marks.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.3);return on?'Anklicken entfernt die Markierung':'Anklicken: Diese Stelle leuchtet in dieser Phase auf';}
+ const h=hitKinds(px,py,tab==='auf'?['ctr','ball','pl','mat']:['ball','pl']);if(!h)return'';
+ const pre=tab==='auf'?'Startaufstellung: ':`Phase ${pi+1}: `;
+ if(h.k==='pl'){const p=st.spieler.find(q=>q.id===h.id);return`${pre}Spieler ${p.label} (Team ${p.team}) – ziehen zum Verschieben, antippen für Name, Team, Ball, Löschen`;}
+ if(h.k==='ball')return`${pre}Ball – ziehen; auf einen Spieler fallen lassen = Ballbesitz`;
+ if(h.k==='mat'){const m=st.material.find(q=>q.id===h.id);return`${MAT[m.typ].name} – ziehen zum Verschieben, antippen zum Drehen, Kopieren, Löschen`;}
+ if(h.k==='ctr')return'Zähler – ziehen zum Verschieben, antippen für Name und Ziel';return'';}
+function canvasTip(e,px,py){const tx=hoverText(px,py);if(!tx){if(cvTipText)hideTip();return;}
+ if(tx===cvTipText){if(!tipEl.hidden)placeTip(tx,e.clientX,e.clientY+20,e.clientY-14);return;}
+ hideTip();cvTipText=tx;const cx=e.clientX,cy=e.clientY;tipTimer=setTimeout(()=>placeTip(tx,cx,cy+20,cy-14),350);}
+
+/* ================= Schleife ================= */
+let lastT=performance.now();
+function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ if(screen==='work'&&mode==='show'&&N){if(playing){let nt=t+dt*speed;if(opts.stop||stopOnce){for(let j=1;j<N.n;j++)if(t<N.T[j]-1e-9&&nt>=N.T[j]){nt=N.T[j];playing=false;stopOnce=false;break;}}
+  if(nt>=N.total){nt=N.total;playing=false;stopOnce=false;}t=nt;}$('#scrub').value=t;uiCap();}
+ if(screen==='work'&&cw>0&&game)render();requestAnimationFrame(loop);}
+if(EMBED.length===1)openGame(EMBED[0]);else showHome();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

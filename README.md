@@ -1,4 +1,4 @@
-# Interaktive Materialien für Chemie und Informatik
+# Interaktive Materialien für Chemie, Informatik und Sport
 
 Startseite mit Suche und Navigation für alle HTML-Materialien in diesem Repository.
 Die Seite baut sich selbst aus der Ordnerstruktur – neue Materialien erscheinen nach dem Hochladen automatisch.
@@ -27,6 +27,8 @@ chemie/                    Fach
       vorschau.png         optionales Vorschaubild (16:9)
     ionenpuzzle.html       … oder als einzelne Datei
 informatik/
+  …
+sport/
   …
 ```
 

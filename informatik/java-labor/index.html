@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java-Labor</title>
+<meta name="description" content="Java und Processing direkt im Browser: Programme Schritt für Schritt oder langsam ablaufen lassen, Variablen und Arrays live sehen, verständliche deutsche Fehlermeldungen. Zeichenfläche mit Koordinatensystem für Processing.">
+<meta name="material:typ" content="Schülertool">
+<meta name="material:klasse" content="8-13">
+<meta name="material:geraet" content="PC, Laptop, Beamer">
+<meta name="material:stichworte" content="Java, Processing, IDE, Editor, Compiler, Debugger, Schrittmodus, Variablen, Arrays, Fehlermeldungen, Programmieren, IMP">
+<meta name="material:reihenfolge" content="1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/codemirror/codemirror.css">
+<link rel="stylesheet" href="vendor/codemirror/show-hint.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-state="idle">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-into" viewBox="0 0 16 16"><path d="M8 1.5v8m-3.5-3.5L8 9.5l3.5-3.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="13" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-over" viewBox="0 0 16 16"><path d="M2.5 9.5a5.5 5.5 0 0 1 10.5-2.3M13.5 3.5v4h-4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="13" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M8 11.5v-9m-3.5 3.5L8 2.5l3.5 3.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-frame" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M7 6v4l3-2z" fill="currentColor"/></symbol>
+  <symbol id="i-back" viewBox="0 0 16 16"><path d="M13.5 6.5a5.5 5.5 0 1 1-1.6-3.9M2.5 2.5v4h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(16 0) scale(-1 1)"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-tools">
+    <select id="beispiele" aria-label="Beispiel laden"></select>
+    <details class="menu">
+      <summary class="ghost">Mehr</summary>
+      <div class="pop">
+        <div class="pop-row mode-row"><span>Sprache</span>
+          <div class="seg" role="radiogroup" aria-label="Sprache">
+            <button id="mode-java" role="radio" aria-checked="true">Java</button>
+            <button id="mode-proc" role="radio" aria-checked="false">Processing</button>
+          </div>
+        </div>
+        <button id="btn-new" class="ghost">Neues Programm</button>
+        <button id="btn-open" class="ghost">Datei öffnen …</button>
+        <button id="btn-save" class="ghost" title="Strg+S">Als Datei speichern</button>
+        <button id="btn-copy" class="ghost">Code kopieren</button>
+        <div class="pop-row"><span>Schriftgröße</span>
+          <button id="btn-font-minus" class="sq" title="Schrift kleiner">A−</button>
+          <button id="btn-font-plus" class="sq" title="Schrift größer (Beamer)">A+</button>
+        </div>
+        <label class="switch"><input type="checkbox" id="profi"><span><b>Profi-Ansicht</b><small>mehr Schritt-Werkzeuge, Tempo, Datentypen, alle Fehler</small></span></label>
+        <div class="nur-profi pop-sec"><div class="pop-h">Einstellungen</div><div id="settings-list"></div></div>
+        <div class="nur-profi pop-sec"><div class="pop-h">Bilder bei Variablen</div><div id="vis-toggles"></div></div>
+      </div>
+    </details>
+    <input type="file" id="file" accept=".java,.pde,.txt,text/plain" hidden>
+  </div>
+</header>
+
+<div class="toolbar" role="toolbar" aria-label="Programmsteuerung">
+  <button id="btn-run" class="primary" title="Programm ausführen / anhalten (F8, Strg+Enter)"><svg><use href="#i-play"/></svg><svg class="ic-pause"><use href="#i-pause"/></svg><span class="lbl">Ausführen</span></button>
+  <button id="btn-step" title="Eine Anweisung ausführen (F11)"><svg><use href="#i-into"/></svg><span class="lbl">Schritt</span></button>
+  <button id="btn-frame" class="nur-proc" title="Bis zum Ende des nächsten Bildes (ein Durchlauf von draw)"><svg><use href="#i-frame"/></svg><span class="lbl">Nächstes Bild</span></button>
+  <button id="btn-over" class="nur-profi" title="Nächste Zeile – Methodenaufrufe am Stück (F10)"><svg><use href="#i-over"/></svg><span class="lbl">Überspringen</span></button>
+  <button id="btn-out" class="nur-profi" title="Bis zum Ende der aktuellen Methode"><svg><use href="#i-out"/></svg><span class="lbl">Heraus</span></button>
+  <button id="btn-back" title="Einen Schritt zurück"><svg><use href="#i-back"/></svg><span class="lbl">Zurück</span></button>
+  <button id="btn-stop" title="Programm beenden"><svg><use href="#i-stop"/></svg><span class="lbl">Stopp</span></button>
+  <label class="speed" title="Langsam = das Programm läuft von selbst Schritt für Schritt"><span>Tempo</span><input type="range" id="speed" min="0" max="7" step="1"><output id="speed-label">sofort</output></label>
+  <span id="status" class="status-line" aria-live="polite"></span>
+</div>
+
+<main class="work">
+  <section class="col-code">
+    <div class="editor-wrap"><textarea id="code" spellcheck="false"></textarea></div>
+    <div class="split split-h" id="split-con" role="separator" aria-orientation="horizontal" aria-label="Höhe der Ausgabe ändern" title="Ziehen zum Ändern der Größe, Doppelklick = zurücksetzen"></div>
+    <section id="console" class="console">
+      <header><h2>Ausgabe</h2></header>
+      <div id="console-scroll" class="console-scroll">
+        <pre id="out"></pre>
+        <form id="in-form" class="in-row" hidden autocomplete="off">
+          <label for="in-field">Eingabe</label>
+          <input id="in-field" type="text" spellcheck="false" placeholder="hier tippen, dann Enter">
+          <button type="submit" class="primary small">Senden</button>
+        </form>
+      </div>
+    </section>
+  </section>
+
+  <div class="split split-v" id="split-main" role="separator" aria-orientation="vertical" aria-label="Breite der Spalten ändern" title="Ziehen zum Ändern der Größe, Doppelklick = zurücksetzen"></div>
+  <section class="col-side">
+    <section class="panel sketch nur-proc" id="sketch-panel">
+      <header>
+        <h2>Zeichenfläche</h2>
+        <div class="sk-tools">
+          <button class="tg small" id="sk-grid" title="Koordinatensystem einblenden">Koordinaten</button>
+          <button class="tg small" id="sk-mouse" title="Mausposition anzeigen">Maus</button>
+          <button class="tg small nur-profi" id="sk-mark" title="Zuletzt gezeichnete Form beim Anhalten markieren">Form markieren</button>
+          <select id="sk-zoom" aria-label="Zoom"><option value="fit">Anpassen</option><option value="1">100 %</option><option value="2">200 %</option></select>
+        </div>
+      </header>
+      <div class="sk-stage" id="sk-stage">
+        <div class="sk-box" id="sk-box"><canvas id="sk-canvas" tabindex="0" aria-label="Zeichenfläche des Sketches"></canvas><canvas id="sk-overlay" aria-hidden="true"></canvas></div>
+      </div>
+      <div class="sk-foot"><span id="sk-pos"></span><span id="sk-size"></span></div>
+    </section>
+    <div class="split split-h nur-proc" id="split-sk" role="separator" aria-orientation="horizontal" aria-label="Höhe der Zeichenfläche ändern" title="Ziehen zum Ändern der Größe, Doppelklick = zurücksetzen"></div>
+    <section class="panel" id="vars">
+      <header><h2>Variablen</h2></header>
+      <nav id="stack" class="stack" aria-label="Aufrufstapel"></nav>
+      <div id="vars-body"></div>
+    </section>
+  </section>
+</main>
+
+<script src="vendor/codemirror/codemirror.js"></script>
+<script src="vendor/codemirror/clike.js"></script>
+<script src="vendor/codemirror/show-hint.js"></script>
+<script src="vendor/codemirror/matchbrackets.js"></script>
+<script src="vendor/codemirror/closebrackets.js"></script>
+<!-- Engine -->
+<script src="js/core/types.js"></script>
+<script src="js/core/lexer.js"></script>
+<script src="js/core/parser.js"></script>
+<script src="js/core/runtime.js"></script>
+<script src="js/lib/stdlib.js"></script>
+<script src="js/processing/runtime.js"></script>
+<script src="js/processing/papplet.js"></script>
+<script src="js/core/world.js"></script>
+<script src="js/core/checker.js"></script>
+<script src="js/core/interpreter.js"></script>
+<script src="js/lib/fehler.js"></script>
+<!-- Oberfläche -->
+<script src="js/ui/values.js"></script>
+<script src="js/ui/visualizers.js"></script>
+<script src="js/ui/panels.js"></script>
+<script src="js/ui/editor.js"></script>
+<script src="js/ui/runner.js"></script>
+<script src="js/ui/beispiele.js"></script>
+<script src="js/ui/beispiele-processing.js"></script>
+<script src="js/ui/sketch.js"></script>
+<script src="js/ui/splitter.js"></script>
+<!-- Erweiterungen: weitere Dateien einfach hier einbinden -->
+<script src="erweiterungen/balkendiagramm.js"></script>
+<script src="js/ui/app.js"></script>
+</body>
+</html>

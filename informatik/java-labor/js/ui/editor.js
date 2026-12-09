@@ -41,13 +41,40 @@
       this.opts = opts;
       const cm = this.cm = CodeMirror.fromTextArea(textarea, {
         mode: 'text/x-java', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
-        matchBrackets: true, autoCloseBrackets: true, styleActiveLine: false,
+        matchBrackets: true, autoCloseBrackets: { pairs: '()[]\'\'""', explode: '' }, styleActiveLine: false, electricChars: false,
         gutters: ['bp-gutter', 'CodeMirror-linenumbers'],
         extraKeys: {
           'Ctrl-Space': () => this.complete(true),
           'Cmd-Space': () => this.complete(true),
-          Tab: (c) => { if (c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection('    '); },
+          Tab: (c) => { if (c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection(' '.repeat(c.getOption('indentUnit'))); },
           'Shift-Tab': (c) => c.indentSelection('subtract'),
+          // Enter: neue Zeile ohne automatische Einrückung (einstellbar in der Profi-Ansicht)
+          Enter: (c) => {
+            if (!JL.opt('einruecken')) {
+              // gleiche Einrückung wie die aktuelle Zeile (höchstens bis zum Cursor)
+              const cur = c.getCursor('from');
+              const ind = /^[ \t]*/.exec(c.getLine(cur.line))[0].slice(0, cur.ch);
+              return c.replaceSelection('\n' + ind);
+            }
+            const cur = c.getCursor(), line = c.getLine(cur.line);
+            if (!c.somethingSelected() && line[cur.ch - 1] === '{' && line[cur.ch] === '}') {
+              c.execCommand('newlineAndIndent'); c.execCommand('newlineAndIndent');
+              c.execCommand('goLineUp'); c.execCommand('indentAuto'); c.execCommand('goLineEnd');
+              return;
+            }
+            c.execCommand('newlineAndIndent');
+          },
+          'Shift-Ctrl-F': () => opts.onFormat && opts.onFormat(),
+          'Shift-Alt-F': () => opts.onFormat && opts.onFormat(),
+          // } in einer sonst leeren Zeile rückt eine Stufe aus
+          "'}'": (c) => {
+            const cur = c.getCursor();
+            const before = c.getLine(cur.line).slice(0, cur.ch);
+            if (!c.somethingSelected() && !JL.opt('einruecken') && /^ +$/.test(before)) {
+              const n = Math.min(before.length, c.getOption('indentUnit'));
+              c.replaceRange('}', { line: cur.line, ch: cur.ch - n }, cur);
+            } else return CodeMirror.Pass;
+          },
           'Ctrl-Enter': () => opts.onRun && opts.onRun(),
           'Cmd-Enter': () => opts.onRun && opts.onRun(),
           F10: () => opts.onStepOver && opts.onStepOver(),
@@ -55,6 +82,7 @@
         },
       });
       this.marks = [];
+      this.syncIndent();
       this.runMarks = [];
       this.symbols = [];
       this.program = null;
@@ -97,6 +125,34 @@
     }
 
     // ---------- Fehlermarkierungen ----------
+    /** Code formatieren (rückgängig mit Strg+Z). Liefert das Ergebnis von JL.Format.format. */
+    format(processing) {
+      const cm = this.cm, src = cm.getValue();
+      const r = JL.Format.format(src, { processing });
+      if (!r.ok || !r.changed) return r;
+      // Cursor: gleiche Anzahl Nicht-Leerzeichen davor (Formatieren ändert nur Leerraum)
+      const before = src.slice(0, cm.indexFromPos(cm.getCursor())).replace(/\s/g, '').length;
+      let n = 0, pos = 0;
+      while (pos < r.code.length && n < before) { if (!/\s/.test(r.code[pos])) n++; pos++; }
+      const top = cm.getScrollInfo().top;
+      cm.operation(() => {
+        cm.replaceRange(r.code, { line: 0, ch: 0 }, { line: cm.lastLine(), ch: cm.getLine(cm.lastLine()).length });
+        cm.setCursor(cm.posFromIndex(pos));
+        cm.scrollTo(null, top);
+      });
+      return r;
+    }
+
+    /** Einrückungsbreite: Java 4, Processing 2 Leerzeichen (wie die jeweilige IDE). */
+    setIndentUnit(n) { this.cm.setOption('indentUnit', n); }
+
+    /** Ohne automatisches Einrücken werden auch { } nicht automatisch geschlossen. */
+    syncIndent() {
+      const on = JL.opt('einruecken');
+      this.cm.setOption('autoCloseBrackets', { pairs: on ? '()[]{}\'\'""' : '()[]\'\'""', explode: '' });
+      this.cm.setOption('electricChars', !!on);
+    }
+
     showDiagnostics(diags) {
       this.clearDiagnostics();
       const cm = this.cm;

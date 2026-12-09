@@ -30,11 +30,12 @@
     warnungen: true,       // Hinweise wie "Strings mit == vergleichen" zeigen
     original: true,        // "So meldet es Java" anzeigen
     rueckgabe: true,       // Rückgabewerte anzeigen
+    einruecken: false,     // Enter rückt automatisch ein
   }, store.get('settings', {}));
   JL.Vis.enabled = store.get('vis', {});
 
   // Einfache Ansicht: feste, ruhige Voreinstellungen. Profi-Ansicht: eigene Einstellungen.
-  const EINFACH = { live: false, autocomplete: false, warnungen: true, original: false, rueckgabe: true };
+  const EINFACH = { live: false, autocomplete: false, warnungen: true, original: false, rueckgabe: true, einruecken: false };
   /** Wirksame Einstellung – abhängig von der Ansicht. */
   JL.opt = (k) => (JL.App && JL.App.profi ? JL.Settings[k] : EINFACH[k]);
 
@@ -84,6 +85,7 @@
     const ed = App.editor = new JL.Editor($('code'), {
       onChange: onEdit,
       onRun: () => runClicked(),
+      onFormat: () => formatClicked(),
       onStepInto: () => stepClicked(),
       onStepOver: () => App.runner.state === 'paused' && App.runner.stepOver(),
       onBreakpoints: (bps) => { App.runner.breakpoints = new Set(bps); },
@@ -105,6 +107,7 @@
     const own = startCode();
     if (own) ed.value = own; else loadTemplate();
     applyFont();
+    ed.setIndentUnit(isProc() ? 2 : 4);
 
     // Beispiele
     const sel = $('beispiele');
@@ -127,6 +130,7 @@
 
     // Werkzeugleiste
     $('btn-run').addEventListener('click', runClicked);
+    $('btn-format').addEventListener('click', formatClicked);
     $('btn-frame').addEventListener('click', frameClicked);
     $('btn-stop').addEventListener('click', () => { App.runner.stop(); resetRunView(); App.info = { text: 'Programm gestoppt' }; updateStatus(); });
     $('btn-step').addEventListener('click', stepClicked);
@@ -156,6 +160,7 @@
       App.profi = pr.checked;
       store.set('profi', App.profi);
       document.body.classList.toggle('profi', App.profi);
+      App.editor.syncIndent();
       check();
       rerenderPaused(true);
       updateButtons();
@@ -195,13 +200,14 @@
 
     // Einstellungen
     const setBox = $('settings-list');
-    const labels = { live: 'Fehler schon beim Tippen zeigen', autocomplete: 'Vorschläge schon beim Tippen von Namen', warnungen: 'Hinweise zeigen (z. B. == bei Strings)', original: 'Original-Meldung von Java zeigen', rueckgabe: 'Rückgabewerte von Methoden zeigen' };
+    const labels = { live: 'Fehler schon beim Tippen zeigen', autocomplete: 'Vorschläge schon beim Tippen von Namen', warnungen: 'Hinweise zeigen (z. B. == bei Strings)', original: 'Original-Meldung von Java zeigen', rueckgabe: 'Rückgabewerte von Methoden zeigen', einruecken: 'Nach { automatisch weiter einrücken' };
     setBox.innerHTML = Object.entries(labels).map(([k, l]) => `<label><input type="checkbox" data-k="${k}"${JL.Settings[k] ? ' checked' : ''}> ${l}</label>`).join('');
     setBox.addEventListener('change', (e) => {
       const k = e.target.dataset.k;
       if (!k) return;
       JL.Settings[k] = e.target.checked;
       store.set('settings', JL.Settings);
+      App.editor.syncIndent();
       check();
       rerenderPaused(true);
     });
@@ -248,6 +254,7 @@
     store.set('mode', mode);
     document.body.classList.toggle('proc', isProc());
     syncModeButtons();
+    App.editor.setIndentUnit(isProc() ? 2 : 4);
     fillExamples();
     const own = startCode();
     if (own) App.editor.value = own; else loadTemplate();
@@ -275,6 +282,14 @@
     document.documentElement.style.setProperty('--code-size', App.fontSize + 'px');
     store.set('font', App.fontSize);
   }
+  // ---------- Formatieren ----------
+  function formatClicked() {
+    const r = App.editor.format(isProc());
+    App.info = !r.ok ? { kind: 'bad', text: r.grund } : r.changed ? { text: 'Code formatiert (Strg+Z macht es rückgängig)' } : { text: 'Code ist schon ordentlich formatiert' };
+    updateStatus();
+    App.editor.focus();
+  }
+
   // ---------- Speichern ----------
   // Offline-Datei: Speichern-Dialog des Browsers (falls vorhanden) oder normaler Download.
   // Im Claude-Artifact sind Downloads nur über die Fähigkeit "downloads" erlaubt (mit Rückfrage).
@@ -517,6 +532,8 @@
     const run = $('btn-run');
     const label = s === 'running' || s === 'sleeping' ? 'Pause' : s === 'paused' ? 'Weiter' : 'Ausführen';
     run.querySelector('.lbl').textContent = label;
+    $('sk-run').textContent = label;
+    $('sk-run').disabled = s === 'input';
     run.dataset.mode = label;
     run.disabled = s === 'input';
     // Nur zeigen, was gerade sinnvoll ist

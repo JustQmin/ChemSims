@@ -19,6 +19,7 @@
 </head>
 <body data-state="idle">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-format" viewBox="0 0 16 16"><path d="M2 3h12M5 6.5h9M5 10h9M2 13.5h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
   <symbol id="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></symbol>
   <symbol id="i-pause" viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></symbol>
   <symbol id="i-stop" viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="currentColor"/></symbol>
@@ -67,6 +68,7 @@
   <button id="btn-back" title="Einen Schritt zurück"><svg><use href="#i-back"/></svg><span class="lbl">Zurück</span></button>
   <button id="btn-stop" title="Programm beenden"><svg><use href="#i-stop"/></svg><span class="lbl">Stopp</span></button>
   <label class="speed" title="Langsam = das Programm läuft von selbst Schritt für Schritt"><span>Tempo</span><input type="range" id="speed" min="0" max="7" step="1"><output id="speed-label">sofort</output></label>
+  <button id="btn-format" title="Code ordentlich einrücken und Leerzeichen setzen (Strg+Shift+F)"><svg><use href="#i-format"/></svg><span class="lbl">Formatieren</span></button>
   <span id="status" class="status-line" aria-live="polite"></span>
 </div>
 
@@ -97,6 +99,8 @@
           <button class="tg small" id="sk-mouse" title="Mausposition anzeigen">Maus</button>
           <button class="tg small nur-profi" id="sk-mark" title="Zuletzt gezeichnete Form beim Anhalten markieren">Form markieren</button>
           <select id="sk-zoom" aria-label="Zoom"><option value="fit">Anpassen</option><option value="1">100 %</option><option value="2">200 %</option></select>
+          <button class="small primary nur-voll" id="sk-run" title="Ausführen / anhalten">Ausführen</button>
+          <button class="tg small" id="sk-full" title="Zeichenfläche bildschirmfüllend zeigen (Esc schließt)">Vollbild</button>
         </div>
       </header>
       <div class="sk-stage" id="sk-stage">
@@ -134,6 +138,7 @@
 <script src="js/ui/values.js"></script>
 <script src="js/ui/visualizers.js"></script>
 <script src="js/ui/panels.js"></script>
+<script src="js/ui/format.js"></script>
 <script src="js/ui/editor.js"></script>
 <script src="js/ui/runner.js"></script>
 <script src="js/ui/beispiele.js"></script>

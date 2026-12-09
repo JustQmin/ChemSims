@@ -53,8 +53,21 @@
     });
     // Zeichenfläche / Variablen
     handle($('split-sk'), 'h', {
-      start: () => $('sk-stage').getBoundingClientRect().height,
-      move: (h0, dy) => { sizes.sk = Math.round(clamp(h0 + dy, 80, 1600)); apply(); },
+      start: () => ({ h: $('sk-stage').getBoundingClientRect().height, w: document.querySelector('.col-side').getBoundingClientRect().width }),
+      move: (st, dy) => {
+        sizes.sk = Math.round(clamp(st.h + dy, 80, 1600));
+        // Wird die Fläche höher als die Spalte breit ist, wächst die Spalte mit,
+        // damit das Bild wirklich größer wird (zurückziehen stellt die Breite wieder her).
+        const p = JL.Sketch && JL.Sketch.proc;
+        if (p && JL.Sketch.opts.zoom === 'fit' && window.innerWidth > 900) {
+          const pad = st.w - $('sk-stage').clientWidth + 4;
+          const need = (sizes.sk - 18) / p.height * p.width + pad;
+          const total = document.querySelector('.work').getBoundingClientRect().width;
+          const w = Math.round(clamp(Math.max(st.w, need), 240, total - 300));
+          if (w !== Math.round(st.w) || sizes.side) sizes.side = w;
+        }
+        apply();
+      },
       reset: () => { delete sizes.sk; apply(); },
       end: save,
     });

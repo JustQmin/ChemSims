@@ -11,6 +11,7 @@ Funktionen:
 - Aufrufstapel bei Methoden und Rekursion, Objekte zum Aufklappen, gleiche Objekte erkennt man an gleichfarbigen #-Marken
 - Arrays, 2D-Arrays, Listen und Maps als Bild, mit Lese- und Schreibzugriffen und Index-Zeigern
 - Autovervollständigung mit Methodenbeschreibungen auf Deutsch, dazu Vorlagen (`sout`, `for`, `main` …)
+- Knopf „Formatieren“ (Strg+Shift+F): rückt den Code ein und setzt Leerzeichen, rückgängig mit Strg+Z
 - Haltepunkte (Klick auf die Zeilennummer) und ein Tempo-Regler für Animationen
 - Eingaben über `Scanner` und `IO.readln` direkt in der Konsole
 - Hinweise auf typische Fallen (`==` bei Strings, Ganzzahldivision, `;` nach `if`, vergessenes `break` …)

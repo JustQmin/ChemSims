@@ -83,7 +83,36 @@
     canvas.addEventListener('keyup', (e) => { const k = keyOf(e); if (!k) return; e.preventDefault(); proc.keyEvent('up', k.key, k.code); });
     canvas.addEventListener('focus', () => box.classList.add('fokus'));
     canvas.addEventListener('blur', () => box.classList.remove('fokus'));
+
+    // Vollbild: Zeichenfläche füllt den Bildschirm (Esc oder „Schließen“ beendet)
+    $('sk-full').addEventListener('click', () => Sketch.setFull(!Sketch.voll));
+    $('sk-run').addEventListener('click', () => $('btn-run').click());
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && Sketch.voll) { e.preventDefault(); Sketch.setFull(false); } });
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && Sketch.voll && Sketch.echtesVollbild) Sketch.setFull(false); });
     Sketch.fit();
+  };
+
+  Sketch.voll = false;
+  Sketch.setFull = function (on) {
+    Sketch.voll = on;
+    document.body.classList.toggle('sk-voll', on);
+    const b = $('sk-full');
+    b.textContent = on ? 'Schließen' : 'Vollbild';
+    b.setAttribute('aria-pressed', String(on));
+    if (on) {
+      // echtes Browser-Vollbild, falls erlaubt – sonst füllt die Fläche nur das Fenster
+      Sketch.echtesVollbild = false;
+      const el = document.documentElement;
+      try {
+        const p = el.requestFullscreen && el.requestFullscreen();
+        if (p && p.then) p.then(() => { Sketch.echtesVollbild = true; }, () => {});
+      } catch (e) { /* nicht erlaubt */ }
+      $('sk-canvas').focus({ preventScroll: true });
+    } else {
+      Sketch.echtesVollbild = false;
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    }
+    requestAnimationFrame(() => Sketch.fit());
   };
 
   /** Zoomfaktor bestimmen und Zeichenfläche anpassen. */
@@ -92,7 +121,9 @@
     if (!proc) return;
     const stage = $('sk-stage');
     let s;
-    if (Sketch.opts.zoom === 'fit') {
+    if (Sketch.voll) {
+      s = Math.min((stage.clientWidth - 4) / proc.width, (stage.clientHeight - 20) / proc.height, 10);
+    } else if (Sketch.opts.zoom === 'fit') {
       const availW = Math.max(80, stage.clientWidth - 2);
       // Höhe: per Trennlinie eingestellt (Sketch.maxH) oder automatisch
       const availH = Sketch.maxH ? Math.max(40, Sketch.maxH - 18) : Math.max(120, Math.min(window.innerHeight * 0.55, 640));
